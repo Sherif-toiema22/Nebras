@@ -18,11 +18,11 @@ public class AdminController {
     @ResponseStatus(HttpStatus.CREATED)
     public IdResponse createUser(@Valid @RequestBody NewUser r) { return new IdResponse(service.createUser(r)); }
 
-//    @PostMapping("/classrooms")
-//    @ResponseStatus(HttpStatus.CREATED)
-//    public IdResponse createClassroom(@Valid @RequestBody NewClassroom r) {
-//        return new IdResponse(service.createClassroom(r));
-//    }
+    @PostMapping("/classrooms")
+    @ResponseStatus(HttpStatus.CREATED)
+    public IdResponse createClassroom(@Valid @RequestBody NewClassroom r) {
+        return new IdResponse(service.createClassroom(r));
+    }
 
 //    @PostMapping("/classrooms/{id}/students")
 //    @ResponseStatus(HttpStatus.CREATED)
