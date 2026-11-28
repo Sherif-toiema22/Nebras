@@ -30,7 +30,7 @@ public class AdminController {
         service.addStudent(id, r.studentId());
     }
 
-//    @PostMapping("/parent-links")
-//    @ResponseStatus(HttpStatus.CREATED)
-//    public void link(@Valid @RequestBody LinkParent r) { service.linkParent(r.parentId(), r.studentId()); }
+    @PostMapping("/parent-links")
+    @ResponseStatus(HttpStatus.CREATED)
+    public void link(@Valid @RequestBody LinkParent r) { service.linkParent(r.parentId(), r.studentId()); }
 }
