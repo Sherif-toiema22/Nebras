@@ -14,9 +14,9 @@ public class AdminController {
 
     public AdminController(AdminService service) { this.service = service; }
 
-//    @PostMapping("/users")
-//    @ResponseStatus(HttpStatus.CREATED)
-//    public IdResponse createUser(@Valid @RequestBody NewUser r) { return new IdResponse(service.createUser(r)); }
+    @PostMapping("/users")
+    @ResponseStatus(HttpStatus.CREATED)
+    public IdResponse createUser(@Valid @RequestBody NewUser r) { return new IdResponse(service.createUser(r)); }
 
 //    @PostMapping("/classrooms")
 //    @ResponseStatus(HttpStatus.CREATED)
