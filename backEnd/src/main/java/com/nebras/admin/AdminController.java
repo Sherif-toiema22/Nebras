@@ -24,11 +24,11 @@ public class AdminController {
         return new IdResponse(service.createClassroom(r));
     }
 
-//    @PostMapping("/classrooms/{id}/students")
-//    @ResponseStatus(HttpStatus.CREATED)
-//    public void addStudent(@PathVariable long id, @Valid @RequestBody AddStudent r) {
-//        service.addStudent(id, r.studentId());
-//    }
+    @PostMapping("/classrooms/{id}/students")
+    @ResponseStatus(HttpStatus.CREATED)
+    public void addStudent(@PathVariable long id, @Valid @RequestBody AddStudent r) {
+        service.addStudent(id, r.studentId());
+    }
 
 //    @PostMapping("/parent-links")
 //    @ResponseStatus(HttpStatus.CREATED)
