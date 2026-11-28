@@ -16,21 +16,21 @@ public class AttendanceController {
 
     public AttendanceController(AttendanceService service) { this.service = service; }
 
-    @PostMapping("/attendance")
-    @PreAuthorize("hasAnyRole('TEACHER','ADMIN')")
-    public SaveResult save(@Valid @RequestBody SaveRequest r, @AuthenticationPrincipal AuthUser u) {
-        return service.save(u, r);
-    }
-
-    @GetMapping("/classrooms/{id}/attendance")
-    @PreAuthorize("hasAnyRole('TEACHER','ADMIN')")
-    public List<ClassroomRow> classroom(@PathVariable long id, @RequestParam LocalDate day,
-                                        @AuthenticationPrincipal AuthUser u) {
-        return service.classroomSheet(u, id, day);
-    }
-
-    @GetMapping("/students/{id}/attendance")
-    public StudentAttendance student(@PathVariable long id, @AuthenticationPrincipal AuthUser u) {
-        return service.forStudent(u, id);
-    }
+//    @PostMapping("/attendance")
+//    @PreAuthorize("hasAnyRole('TEACHER','ADMIN')")
+//    public SaveResult save(@Valid @RequestBody SaveRequest r, @AuthenticationPrincipal AuthUser u) {
+//        return service.save(u, r);
+//    }
+//
+//    @GetMapping("/classrooms/{id}/attendance")
+//    @PreAuthorize("hasAnyRole('TEACHER','ADMIN')")
+//    public List<ClassroomRow> classroom(@PathVariable long id, @RequestParam LocalDate day,
+//                                        @AuthenticationPrincipal AuthUser u) {
+//        return service.classroomSheet(u, id, day);
+//    }
+//
+//    @GetMapping("/students/{id}/attendance")
+//    public StudentAttendance student(@PathVariable long id, @AuthenticationPrincipal AuthUser u) {
+//        return service.forStudent(u, id);
+//    }
 }
