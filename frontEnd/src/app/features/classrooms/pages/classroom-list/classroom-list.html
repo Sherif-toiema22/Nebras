@@ -1,0 +1,113 @@
+<section class="card">
+  <div class="head">
+    <div>
+      <h2>الفصول</h2>
+      <p>{{ classrooms().length }} فصل</p>
+    </div>
+    @if (isAdmin) {
+      <button type="button" class="primary" (click)="toggleForm()">{{ showForm() ? 'إلغاء' : 'إضافة فصل' }}</button>
+    }
+  </div>
+
+  @if (notice(); as n) {
+    <div class="notice" role="status">{{ n }}</div>
+  }
+  @if (error(); as e) {
+    <div class="alert" role="alert">{{ e }}</div>
+  }
+
+  @if (showForm()) {
+    <form class="form" [formGroup]="form" (ngSubmit)="create()" novalidate>
+      <div class="field">
+        <label for="name">اسم الفصل</label>
+        <input id="name" formControlName="name" autocomplete="off" placeholder="مثال: الثالث الثانوي 3/2" />
+        @if (form.controls.name.touched && form.controls.name.invalid) {
+          <small class="err">اكتب اسم الفصل.</small>
+        }
+      </div>
+      <div class="field">
+        <label for="teacher">المعلم</label>
+        <select id="teacher" formControlName="teacherId">
+          <option [value]="0" disabled>اختر المعلم</option>
+          @for (t of teachers(); track t.id) {
+            <option [value]="t.id">{{ t.fullName }}</option>
+          }
+        </select>
+        @if (form.controls.teacherId.touched && form.controls.teacherId.invalid) {
+          <small class="err">اختر معلمًا.</small>
+        }
+        @if (teachers().length === 0) {
+          <small class="muted">لا يوجد معلمون بعد. أضف معلمًا من صفحة المدرسين أولًا.</small>
+        }
+      </div>
+      <button type="submit" class="primary" [disabled]="saving()">{{ saving() ? 'جارٍ الحفظ...' : 'حفظ' }}</button>
+    </form>
+  }
+
+  @if (loading()) {
+    <p class="state">جارٍ التحميل...</p>
+  } @else if (loadError(); as e) {
+    <div class="alert" role="alert">{{ e }}</div>
+  } @else if (classrooms().length === 0) {
+    <p class="state">لا توجد فصول بعد.</p>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الفصل</th>
+            <th>المعلم</th>
+            <th>عدد الطلاب</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of classrooms(); track c.id) {
+            <tr [class.active]="c.id === selectedId()">
+              <td>{{ c.name }}</td>
+              <td>{{ c.teacherName || '—' }}</td>
+              <td>{{ c.studentCount }}</td>
+              <td><button type="button" class="link" (click)="select(c.id)">عرض الطلاب</button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+@if (selected(); as c) {
+  <section class="card second">
+    <div class="head">
+      <div>
+        <h2>طلاب {{ c.name }}</h2>
+        <p>{{ members().length }} طالب</p>
+      </div>
+    </div>
+
+    @if (isAdmin) {
+      <div class="add-row">
+        <select aria-label="اختر طالبًا" [value]="studentToAdd() ?? ''" (change)="studentToAdd.set($any($event.target).value ? +$any($event.target).value : null)">
+          <option value="">اختر طالبًا لإضافته</option>
+          @for (s of students(); track s.id) {
+            <option [value]="s.id">{{ s.fullName }}</option>
+          }
+        </select>
+        <button type="button" class="primary" [disabled]="studentToAdd() === null" (click)="addStudent()">إضافة للفصل</button>
+      </div>
+      <p class="muted">إضافة طالب موجود في فصل آخر تنقله إلى هذا الفصل.</p>
+    }
+
+    @if (membersLoading()) {
+      <p class="state">جارٍ التحميل...</p>
+    } @else if (members().length === 0) {
+      <p class="state">لا يوجد طلاب في هذا الفصل بعد.</p>
+    } @else {
+      <ul class="members">
+        @for (m of members(); track m.studentId) {
+          <li>{{ m.fullName }}</li>
+        }
+      </ul>
+    }
+  </section>
+}

@@ -1,0 +1,79 @@
+<section class="card">
+  <div class="controls">
+    <div class="field">
+      <label for="classroom">الفصل</label>
+      <select id="classroom" (change)="selectClassroom($any($event.target).value ? +$any($event.target).value : null)">
+        <option value="" [selected]="classroomId() === null">اختر الفصل</option>
+        @for (c of classrooms(); track c.id) {
+          <option [value]="c.id" [selected]="c.id === classroomId()">{{ c.name }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="day">التاريخ</label>
+      <input id="day" type="date" [value]="day()" (change)="setDay($any($event.target).value)" />
+    </div>
+  </div>
+
+  @if (error(); as e) {
+    <div class="alert" role="alert">{{ e }}</div>
+  }
+
+  @if (result(); as r) {
+    <div class="notice" role="status">
+      تم حفظ {{ r.saved }} سجل، وتم إشعار {{ r.parentsNotified }} من أولياء الأمور بالغياب الجديد.
+    </div>
+  }
+
+  @if (loadingClassrooms()) {
+    <p class="state">جارٍ التحميل...</p>
+  } @else if (classrooms().length === 0 && !error()) {
+    <p class="state">لا توجد فصول مسندة إليك بعد. اطلب من المدير إنشاء فصل لك.</p>
+  } @else if (classroomId() === null) {
+    <p class="state">اختر فصلًا لعرض طلابه.</p>
+  } @else if (loadingRows()) {
+    <p class="state">جارٍ تحميل الطلاب...</p>
+  } @else if (rows().length === 0) {
+    <p class="state">لا يوجد طلاب في هذا الفصل بعد.</p>
+  } @else {
+    <div class="summary">
+      <span class="chip ok">حاضر {{ counts().present }}</span>
+      <span class="chip late">متأخر {{ counts().late }}</span>
+      <span class="chip off">غائب {{ counts().absent }}</span>
+      <span class="chip">لم يُسجَّل {{ counts().unmarked }}</span>
+      <button type="button" class="ghost" (click)="markAllPresent()" [disabled]="counts().unmarked === 0">
+        تسجيل غير المسجَّلين حاضرين
+      </button>
+    </div>
+
+    <ul class="rows">
+      @for (r of rows(); track r.studentId) {
+        <li class="row">
+          <span class="name">{{ r.fullName }}</span>
+          <div class="seg" role="group" [attr.aria-label]="'حالة ' + r.fullName">
+            @for (s of statuses; track s) {
+              <button
+                type="button"
+                [class]="'seg-btn ' + s.toLowerCase()"
+                [class.on]="r.status === s"
+                [attr.aria-pressed]="r.status === s"
+                (click)="mark(r.studentId, s)"
+              >
+                {{ labels[s] }}
+              </button>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+
+    <div class="footer">
+      <button type="button" class="primary" [disabled]="saving() || !dirty()" (click)="save()">
+        {{ saving() ? 'جارٍ الحفظ...' : 'حفظ الحضور' }}
+      </button>
+      @if (dirty()) {
+        <span class="muted">توجد تغييرات غير محفوظة.</span>
+      }
+    </div>
+  }
+</section>

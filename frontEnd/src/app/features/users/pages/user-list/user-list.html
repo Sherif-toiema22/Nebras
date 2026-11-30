@@ -1,0 +1,94 @@
+<section class="card">
+  <div class="head">
+    <div>
+      <h2>{{ plural() }}</h2>
+      <p>{{ users().length }} مسجّل</p>
+    </div>
+    <div class="tools">
+      <input
+        type="search"
+        class="search"
+        placeholder="بحث بالاسم أو البريد أو الهاتف"
+        aria-label="بحث"
+        [value]="query()"
+        (input)="query.set($any($event.target).value)"
+      />
+      <button type="button" class="primary" (click)="toggleForm()">
+        {{ showForm() ? 'إلغاء' : 'إضافة ' + singular() }}
+      </button>
+    </div>
+  </div>
+
+  @if (notice(); as n) {
+    <div class="notice" role="status">{{ n }}</div>
+  }
+
+  @if (showForm()) {
+    <form class="form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="field">
+        <label for="fullName">الاسم الكامل</label>
+        <input id="fullName" formControlName="fullName" autocomplete="off" />
+        @if (form.controls.fullName.touched && form.controls.fullName.invalid) {
+          <small class="err">اكتب الاسم.</small>
+        }
+      </div>
+      <div class="field">
+        <label for="email">البريد الإلكتروني</label>
+        <input id="email" type="email" dir="ltr" formControlName="email" autocomplete="off" />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <small class="err">اكتب بريدًا صحيحًا.</small>
+        }
+      </div>
+      <div class="field">
+        <label for="phone">الهاتف (اختياري)</label>
+        <input id="phone" dir="ltr" formControlName="phone" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="password">كلمة السر المبدئية</label>
+        <input id="password" type="text" dir="ltr" formControlName="password" autocomplete="off" />
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <small class="err">8 أحرف على الأقل.</small>
+        }
+      </div>
+      @if (formError(); as e) {
+        <div class="alert" role="alert">{{ e }}</div>
+      }
+      <button type="submit" class="primary" [disabled]="saving()">
+        {{ saving() ? 'جارٍ الحفظ...' : 'حفظ' }}
+      </button>
+    </form>
+  }
+
+  @if (loading()) {
+    <p class="state">جارٍ التحميل...</p>
+  } @else if (loadError(); as e) {
+    <div class="alert" role="alert">{{ e }}</div>
+  } @else if (filtered().length === 0) {
+    <p class="state">{{ users().length === 0 ? 'لا يوجد ' + plural() + ' بعد.' : 'لا توجد نتائج مطابقة للبحث.' }}</p>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الاسم</th>
+            <th>البريد الإلكتروني</th>
+            <th>الهاتف</th>
+            <th>الحالة</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of filtered(); track u.id) {
+            <tr>
+              <td>{{ u.fullName }}</td>
+              <td dir="ltr" class="ltr">{{ u.email }}</td>
+              <td dir="ltr" class="ltr">{{ u.phone || '—' }}</td>
+              <td>
+                <span class="badge" [class.off]="!u.active">{{ u.active ? 'نشط' : 'موقوف' }}</span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

@@ -1,0 +1,56 @@
+<main class="login-page">
+  <section class="login-card">
+    <div class="brand">
+      <img class="brand-logo" src="logo.svg" alt="" width="46" height="46" />
+      <div>
+        <h1>نبراس</h1>
+        <span>نتعلم · نلتزم · نتميز</span>
+      </div>
+    </div>
+
+    <h2>تسجيل الدخول</h2>
+    <p class="hint">ادخل ببريدك الإلكتروني وكلمة السر للمتابعة.</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label for="email">البريد الإلكتروني</label>
+      <input
+        id="email"
+        type="email"
+        formControlName="email"
+        autocomplete="username"
+        dir="ltr"
+        placeholder="name@example.com"
+        [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid"
+      />
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <small class="field-error">اكتب بريدًا إلكترونيًا صحيحًا.</small>
+      }
+
+      <label for="password">كلمة السر</label>
+      <div class="password-row">
+        <input
+          id="password"
+          [type]="showPassword() ? 'text' : 'password'"
+          formControlName="password"
+          autocomplete="current-password"
+          dir="ltr"
+          [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid"
+        />
+        <button type="button" class="toggle" (click)="showPassword.set(!showPassword())">
+          {{ showPassword() ? 'إخفاء' : 'إظهار' }}
+        </button>
+      </div>
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <small class="field-error">اكتب كلمة السر.</small>
+      }
+
+      @if (error(); as message) {
+        <div class="alert" role="alert">{{ message }}</div>
+      }
+
+      <button class="submit" type="submit" [disabled]="loading()">
+        {{ loading() ? 'جارٍ الدخول...' : 'دخول' }}
+      </button>
+    </form>
+  </section>
+</main>
