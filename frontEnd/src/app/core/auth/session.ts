@@ -16,6 +16,11 @@ export const ROLE_LABELS: Record<Role, string> = {
   STUDENT: 'الطالب',
 };
 
+/** الصفحة الرئيسية لكل دور بعد الدخول */
+export function homeFor(role: Role | undefined): string {
+  return role === 'PARENT' ? '/family' : '/dashboard';
+}
+
 /** هل انتهت صلاحية التوكن؟ (نقرأ حقل exp من وسط الـ JWT دون التحقق من التوقيع، فهذا للراحة فقط والخادم هو الحَكَم) */
 export function isTokenExpired(token: string, now: number = Date.now()): boolean {
   try {

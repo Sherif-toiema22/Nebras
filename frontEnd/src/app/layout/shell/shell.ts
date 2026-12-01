@@ -20,6 +20,7 @@ export class Shell {
     const role = this.session()?.role;
     return role ? ROLE_LABELS[role] : '';
   });
+  protected readonly isParent = computed(() => this.session()?.role === 'PARENT');
   protected readonly isAdmin = computed(() => this.session()?.role === 'ADMIN');
   protected readonly isStaff = computed(() => ['ADMIN', 'TEACHER'].includes(this.session()?.role ?? ''));
   protected readonly initial = computed(() => this.session()?.name?.charAt(0) ?? '');

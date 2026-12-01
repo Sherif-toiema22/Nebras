@@ -1,6 +1,10 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard, roleGuard } from './core/auth/auth.guard';
+import { AuthService } from './core/auth/auth.service';
+import { homeFor } from './core/auth/session';
 
+const home = () => homeFor(inject(AuthService).session()?.role);
 const soon = () => import('./features/placeholder/coming-soon').then((m) => m.ComingSoon);
 
 export const routes: Routes = [
@@ -16,8 +20,15 @@ export const routes: Routes = [
     children: [
       {
         path: 'dashboard',
-        data: { title: 'لوحة التحكم', subtitle: 'مرحباً بك في نبراس' },
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN', 'TEACHER', 'STUDENT'], title: 'لوحة التحكم', subtitle: 'مرحباً بك في نبراس' },
         loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
+      },
+      {
+        path: 'family',
+        canActivate: [roleGuard],
+        data: { roles: ['PARENT'], title: 'متابعة أبنائي', subtitle: 'الحضور والإشعارات' },
+        loadComponent: () => import('./features/family/pages/family-home/family-home').then((m) => m.FamilyHome),
       },
       {
         path: 'students',
@@ -51,8 +62,8 @@ export const routes: Routes = [
         data: { roles: ['ADMIN'], title: 'الحسابات', subtitle: 'قريبًا' },
         loadComponent: soon,
       },
-      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      { path: '', pathMatch: 'full', redirectTo: home },
     ],
   },
-  { path: '**', redirectTo: 'dashboard' },
+  { path: '**', redirectTo: home },
 ];

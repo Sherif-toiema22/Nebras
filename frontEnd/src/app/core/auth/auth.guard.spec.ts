@@ -16,10 +16,14 @@ describe('roleGuard', () => {
     expect(run('ADMIN', ['ADMIN', 'TEACHER'])).toBe(true);
   });
 
-  it('redirects a role that is not listed to the dashboard', () => {
+  it('redirects a role that is not listed to its own home page', () => {
     const result = run('PARENT', ['ADMIN']);
     expect(result instanceof UrlTree).toBe(true);
-    expect(String(result)).toBe('/dashboard');
+    expect(String(result)).toBe('/family');
+  });
+
+  it('sends non-parents back to the dashboard', () => {
+    expect(String(run('TEACHER', ['ADMIN']))).toBe('/dashboard');
   });
 
   it('redirects when there is no session', () => {

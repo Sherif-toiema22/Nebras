@@ -11,7 +11,11 @@
     <nav class="menu-section" aria-label="القائمة الرئيسية">
       <span class="menu-title">القائمة الرئيسية</span>
 
-      <a class="menu-item" routerLink="/dashboard" routerLinkActive="active"><span>▦</span> لوحة التحكم</a>
+      @if (isParent()) {
+        <a class="menu-item" routerLink="/family" routerLinkActive="active"><span>♡</span> متابعة أبنائي</a>
+      } @else {
+        <a class="menu-item" routerLink="/dashboard" routerLinkActive="active"><span>▦</span> لوحة التحكم</a>
+      }
       @if (isAdmin()) {
         <a class="menu-item" routerLink="/students" routerLinkActive="active"><span>♙</span> الطلاب</a>
         <a class="menu-item" routerLink="/teachers" routerLinkActive="active"><span>♧</span> المدرسون</a>

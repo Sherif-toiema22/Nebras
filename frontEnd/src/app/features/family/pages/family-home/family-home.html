@@ -1,0 +1,87 @@
+@if (error(); as e) {
+  <div class="alert" role="alert">{{ e }}</div>
+}
+
+<div class="grid">
+  <section class="card">
+    <div class="head">
+      <div>
+        <h2>الحضور</h2>
+        @if (selected(); as c) {
+          <p>{{ c.fullName }}@if (c.classroomName) { · {{ c.classroomName }} }</p>
+        }
+      </div>
+      <button type="button" class="ghost" (click)="refresh()">تحديث</button>
+    </div>
+
+    @if (loading()) {
+      <p class="state">جارٍ التحميل...</p>
+    } @else if (children().length === 0) {
+      <p class="state">لم يُربط حسابك بأي طالب بعد. تواصل مع المعلم لربط حساب ابنك.</p>
+    } @else {
+      @if (children().length > 1) {
+        <div class="tabs" role="tablist">
+          @for (c of children(); track c.id) {
+            <button type="button" role="tab" class="tab" [class.on]="c.id === selectedId()" [attr.aria-selected]="c.id === selectedId()" (click)="select(c.id)">
+              {{ c.fullName }}
+            </button>
+          }
+        </div>
+      }
+
+      @if (loadingAttendance()) {
+        <p class="state">جارٍ تحميل الحضور...</p>
+      } @else if (attendance(); as a) {
+        <div class="stats">
+          <div class="stat big">
+            <strong>{{ a.attendancePercent }}٪</strong>
+            <span>نسبة الحضور</span>
+          </div>
+          <div class="stat"><strong>{{ a.total }}</strong><span>أيام مسجّلة</span></div>
+          <div class="stat"><strong>{{ absences() }}</strong><span>أيام غياب</span></div>
+          <div class="stat"><strong>{{ lates() }}</strong><span>أيام تأخير</span></div>
+        </div>
+
+        @if (a.records.length === 0) {
+          <p class="state">لا توجد سجلات حضور بعد.</p>
+        } @else {
+          <ul class="records">
+            @for (r of a.records; track r.day) {
+              <li>
+                <span>{{ formatDay(r.day) }}</span>
+                <span [class]="'chip ' + r.status.toLowerCase()">{{ labels[r.status] }}</span>
+              </li>
+            }
+          </ul>
+        }
+      }
+    }
+  </section>
+
+  <section class="card">
+    <div class="head">
+      <div>
+        <h2>الإشعارات</h2>
+        <p>{{ unread() }} غير مقروء</p>
+      </div>
+    </div>
+
+    @if (notifications().length === 0) {
+      <p class="state">لا توجد إشعارات.</p>
+    } @else {
+      <ul class="notes">
+        @for (n of notifications(); track n.id) {
+          <li [class.unread]="!n.read">
+            <div>
+              <p>{{ n.body }}</p>
+              <small>{{ formatTime(n.createdAt) }}</small>
+            </div>
+            @if (!n.read) {
+              <button type="button" class="ghost" (click)="markRead(n)">تم الاطلاع</button>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</div>

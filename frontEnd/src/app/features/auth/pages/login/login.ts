@@ -3,6 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../../core/auth/auth.service';
+import { homeFor } from '../../../../core/auth/session';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -33,7 +34,7 @@ export class Login {
     this.error.set(null);
     const { email, password } = this.form.getRawValue();
     this.auth.login(email, password).subscribe({
-      next: () => void this.router.navigateByUrl('/dashboard'),
+      next: (res) => void this.router.navigateByUrl(homeFor(res.role)),
       error: (err: unknown) => {
         this.loading.set(false);
         this.error.set(this.messageFor(err));
