@@ -45,6 +45,7 @@ export class Login {
   private messageFor(err: unknown): string {
     if (err instanceof HttpErrorResponse) {
       if (err.status === 401) return 'البريد الإلكتروني أو كلمة السر غير صحيحة.';
+      if (err.status === 429) return 'محاولات دخول كثيرة. حاول مرة أخرى بعد 15 دقيقة.';
       if (err.status === 400) return 'تأكد من كتابة البريد الإلكتروني وكلمة السر.';
       if (err.status === 0 || err.status >= 500)
         return 'تعذّر الاتصال بالخادم. تأكد أن الخلفية تعمل ثم حاول مرة أخرى.';
