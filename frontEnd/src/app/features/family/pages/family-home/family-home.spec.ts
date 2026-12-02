@@ -18,6 +18,9 @@ describe('FamilyHome', () => {
 
   it('shows the child attendance and the unread notification', () => {
     const { fixture, http, el } = setup();
+    http.expectOne('/api/students/3/ratings').flush([
+      { month: '2026-11-01', commitment: 4, participation: 5, homework: 3, behavior: 4, average: 4.0, note: 'ممتاز' },
+    ]);
     http.expectOne('/api/students/3/attendance').flush({
       records: [
         { day: '2026-11-30', status: 'ABSENT', note: null },
@@ -32,11 +35,14 @@ describe('FamilyHome', () => {
     expect(el.textContent).toContain('Ahmed Samir');
     expect(el.querySelector('.chip.absent')).toBeTruthy();
     expect(el.textContent).toContain('1 غير مقروء');
+    expect(el.textContent).toContain('4 / 5');
+    expect(el.textContent).toContain('ممتاز');
     http.verify();
   });
 
   it('marks a notification as read', () => {
     const { fixture, http, el } = setup();
+    http.expectOne('/api/students/3/ratings').flush([]);
     http.expectOne('/api/students/3/attendance').flush({ records: [], total: 0, attendancePercent: 100 });
     fixture.detectChanges();
 

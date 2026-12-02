@@ -1,0 +1,80 @@
+<section class="card">
+  <div class="controls">
+    <div class="field">
+      <label for="classroom">الفصل</label>
+      <select id="classroom" (change)="selectClassroom($any($event.target).value ? +$any($event.target).value : null)">
+        <option value="" [selected]="classroomId() === null">اختر الفصل</option>
+        @for (c of classrooms(); track c.id) {
+          <option [value]="c.id" [selected]="c.id === classroomId()">{{ c.name }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="month">الشهر</label>
+      <input id="month" type="month" [value]="month()" (change)="setMonth($any($event.target).value)" />
+    </div>
+  </div>
+
+  @if (error(); as e) {
+    <div class="alert" role="alert">{{ e }}</div>
+  }
+  @if (notice(); as n) {
+    <div class="notice" role="status">{{ n }}</div>
+  }
+
+  @if (loadingClassrooms()) {
+    <p class="state">جارٍ التحميل...</p>
+  } @else if (classrooms().length === 0 && !error()) {
+    <p class="state">لا توجد فصول مسندة إليك بعد.</p>
+  } @else if (classroomId() === null) {
+    <p class="state">اختر فصلًا لتقييم طلابه.</p>
+  } @else if (loadingRows()) {
+    <p class="state">جارٍ تحميل الطلاب...</p>
+  } @else if (rows().length === 0) {
+    <p class="state">لا يوجد طلاب في هذا الفصل بعد.</p>
+  } @else {
+    <p class="hint">
+      قيّم كل معيار من 1 إلى 5. <strong>الملاحظة يراها ولي الأمر</strong>، فاكتبها بأسلوب محترم وبنّاء.
+      تم تقييم {{ completeCount() }} من {{ rows().length }}.
+    </p>
+
+    <ul class="rows">
+      @for (r of rows(); track r.studentId) {
+        <li class="row" [class.incomplete]="isIncomplete(r)">
+          <div class="name">
+            {{ r.fullName }}
+            @if (isIncomplete(r)) {
+              <small class="warn">ناقص</small>
+            }
+          </div>
+          <div class="criteria">
+            @for (c of criteria; track c.key) {
+              <div class="criterion">
+                <span>{{ c.label }}</span>
+                <app-star-rating [label]="c.label + ' ' + r.fullName" [value]="r[c.key]" (picked)="rate(r.studentId, c.key, $event)" />
+              </div>
+            }
+          </div>
+          <input
+            class="note"
+            type="text"
+            maxlength="300"
+            placeholder="ملاحظة (اختياري)"
+            [attr.aria-label]="'ملاحظة عن ' + r.fullName"
+            [value]="r.note ?? ''"
+            (input)="setNote(r.studentId, $any($event.target).value)"
+          />
+        </li>
+      }
+    </ul>
+
+    <div class="footer">
+      <button type="button" class="primary" [disabled]="saving() || !dirty()" (click)="save()">
+        {{ saving() ? 'جارٍ الحفظ...' : 'حفظ التقييم' }}
+      </button>
+      @if (dirty()) {
+        <span class="muted">توجد تغييرات غير محفوظة.</span>
+      }
+    </div>
+  }
+</section>

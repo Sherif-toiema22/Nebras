@@ -94,6 +94,7 @@ src/main/resources/
 | `POST /api/admin/users` · `/classrooms` · `/classrooms/{id}/students` · `/parent-links` | المدير |
 | `POST /api/attendance` | المعلم (لفصله) أو المدير |
 | `GET /api/classrooms/{id}/attendance?day=YYYY-MM-DD` | معلم الفصل أو المدير |
+| `GET/PUT /api/classrooms/{id}/ratings` · `/api/ratings` · `GET /api/students/{id}/ratings` | المعلم يقيّم، والطالب وولي أمره يقرآن |
 | `GET /api/students/{id}/attendance` | الطالب نفسه، ولي أمره، معلمه، المدير |
 | `GET /api/notifications` · `POST /api/notifications/{id}/read` | صاحب الإشعار |
 

@@ -190,3 +190,39 @@ button:focus-visible {
 .notes small {
   color: var(--muted);
 }
+
+.rates {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rates li {
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rate-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.avg {
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.rates small {
+  display: block;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.rate-note {
+  margin: 8px 0 0;
+  background: #f9fafc;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 14px;
+}

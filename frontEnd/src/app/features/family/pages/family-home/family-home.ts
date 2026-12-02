@@ -1,23 +1,30 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { STATUS_LABELS } from '../../../classrooms/classroom.model';
+import { StarRating } from '../../../../shared/star-rating/star-rating';
+import { RatingHistoryItem } from '../../../ratings/rating.model';
+import { RatingsService } from '../../../ratings/ratings.service';
 import { AppNotification, Child, StudentAttendance } from '../../family.model';
 import { FamilyService } from '../../family.service';
 
 @Component({
+  imports: [StarRating],
   selector: 'app-family-home',
   styleUrl: './family-home.scss',
   templateUrl: './family-home.html',
 })
 export class FamilyHome {
   private readonly api = inject(FamilyService);
+  private readonly ratingsApi = inject(RatingsService);
 
   protected readonly labels = STATUS_LABELS;
+  protected readonly Math = Math;
 
   protected readonly children = signal<Child[]>([]);
   protected readonly selectedId = signal<number | null>(null);
   protected readonly attendance = signal<StudentAttendance | null>(null);
   protected readonly notifications = signal<AppNotification[]>([]);
+  protected readonly ratings = signal<RatingHistoryItem[]>([]);
 
   protected readonly loading = signal(true);
   protected readonly loadingAttendance = signal(false);
@@ -46,7 +53,9 @@ export class FamilyHome {
   protected select(id: number): void {
     this.selectedId.set(id);
     this.attendance.set(null);
+    this.ratings.set([]);
     this.loadingAttendance.set(true);
+    this.ratingsApi.history(id).subscribe({ next: (r) => this.ratings.set(r), error: () => undefined });
     this.api.attendance(id).subscribe({
       next: (a) => {
         this.attendance.set(a);
@@ -76,6 +85,10 @@ export class FamilyHome {
 
   protected formatDay(day: string): string {
     return new Date(`${day}T00:00:00`).toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+
+  protected formatMonth(day: string): string {
+    return new Date(`${day}T00:00:00`).toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' });
   }
 
   protected formatTime(iso: string): string {

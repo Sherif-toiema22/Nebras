@@ -2,6 +2,7 @@ package com.nebras.support;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -86,6 +87,11 @@ public abstract class IntegrationTest {
 
     protected ResultActions postJson(String token, String url, Object body) throws Exception {
         return mvc.perform(post(url).header("Authorization", bearer(token))
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body)));
+    }
+
+    protected ResultActions putJson(String token, String url, Object body) throws Exception {
+        return mvc.perform(put(url).header("Authorization", bearer(token))
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body)));
     }
 

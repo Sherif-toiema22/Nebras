@@ -61,6 +61,34 @@
   <section class="card">
     <div class="head">
       <div>
+        <h2>تقييم المعلم</h2>
+        <p>آخر التقييمات الشهرية</p>
+      </div>
+    </div>
+    @if (ratings().length === 0) {
+      <p class="state">لا توجد تقييمات بعد.</p>
+    } @else {
+      <ul class="rates">
+        @for (r of ratings(); track r.month) {
+          <li>
+            <div class="rate-head">
+              <strong>{{ formatMonth(r.month) }}</strong>
+              <span class="avg">{{ r.average }} / 5</span>
+            </div>
+            <app-star-rating [value]="Math.round(r.average)" [readonly]="true" label="المتوسط" />
+            <small>الالتزام {{ r.commitment }} · المشاركة {{ r.participation }} · الواجب {{ r.homework }} · السلوك {{ r.behavior }}</small>
+            @if (r.note) {
+              <p class="rate-note">{{ r.note }}</p>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="card">
+    <div class="head">
+      <div>
         <h2>الإشعارات</h2>
         <p>{{ unread() }} غير مقروء</p>
       </div>

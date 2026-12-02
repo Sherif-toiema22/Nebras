@@ -1,0 +1,154 @@
+.card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 23px;
+}
+
+.controls {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+select,
+input {
+  padding: 10px 12px;
+  border: 1px solid #cfd6e1;
+  border-radius: 9px;
+  font: inherit;
+  background: white;
+  color: var(--text);
+  min-width: 200px;
+}
+
+select:focus-visible,
+input:focus-visible,
+button:focus-visible {
+  outline: 3px solid rgb(198 164 92 / 55%);
+  outline-offset: 1px;
+}
+
+.alert,
+.notice {
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+
+.alert {
+  background: #fdecea;
+  color: var(--danger);
+}
+
+.notice {
+  background: #e8f5ec;
+  color: #1e6b3a;
+}
+
+.state {
+  color: var(--muted);
+  text-align: center;
+  padding: 30px 0;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 8px 16px;
+  align-items: center;
+  padding: 14px 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.row.incomplete {
+  background: #fffaf0;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.warn {
+  color: #8a5a00;
+  font-weight: 400;
+  margin-inline-start: 6px;
+}
+
+.criteria {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+}
+
+.criterion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.note {
+  grid-column: 1 / -1;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 650px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.primary {
+  border: 0;
+  background: var(--navy);
+  color: white;
+  border-radius: 9px;
+  padding: 11px 22px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 14px;
+}

@@ -57,6 +57,12 @@ export const routes: Routes = [
           import('./features/attendance/pages/attendance-sheet/attendance-sheet').then((m) => m.AttendanceSheet),
       },
       {
+        path: 'ratings',
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN', 'TEACHER'], title: 'التقييم', subtitle: 'تقييم الطلاب شهريًا' },
+        loadComponent: () => import('./features/ratings/pages/rating-sheet/rating-sheet').then((m) => m.RatingSheet),
+      },
+      {
         path: 'accounts',
         canActivate: [roleGuard],
         data: { roles: ['ADMIN'], title: 'الحسابات', subtitle: 'قريبًا' },
