@@ -44,6 +44,41 @@
     </form>
   }
 
+  @if (editing(); as c) {
+    <form class="form" [formGroup]="editForm" (ngSubmit)="saveEdit()" novalidate aria-label="تعديل الفصل">
+      <div class="field">
+        <label for="edit-name">اسم الفصل</label>
+        <input id="edit-name" formControlName="name" autocomplete="off" />
+        @if (editForm.controls.name.touched && editForm.controls.name.invalid) {
+          <small class="err">اكتب اسم الفصل.</small>
+        }
+      </div>
+      <div class="field">
+        <label for="edit-teacher">المعلم</label>
+        <select id="edit-teacher" formControlName="teacherId">
+          @for (t of teachers(); track t.id) {
+            <option [value]="t.id">{{ t.fullName }}</option>
+          }
+        </select>
+      </div>
+      <div class="row-actions">
+        <button type="submit" class="primary" [disabled]="busy()">{{ busy() ? 'جارٍ الحفظ...' : 'حفظ التعديلات' }}</button>
+        <button type="button" class="ghost" (click)="cancelPanels()">إلغاء</button>
+      </div>
+    </form>
+  }
+
+  @if (deleting(); as c) {
+    <div class="confirm" role="region" aria-label="تأكيد الحذف">
+      <p>حذف الفصل <strong>{{ c.name }}</strong> نهائيًا؟</p>
+      <p class="muted">لا يُحذف فصل فيه طلاب: انقل الطلاب إلى فصل آخر أولًا.</p>
+      <div class="row-actions">
+        <button type="button" class="danger" [disabled]="busy()" (click)="confirmDelete()">{{ busy() ? 'جارٍ الحذف...' : 'نعم، احذف' }}</button>
+        <button type="button" class="ghost" (click)="cancelPanels()">إلغاء</button>
+      </div>
+    </div>
+  }
+
   @if (loading()) {
     <p class="state">جارٍ التحميل...</p>
   } @else if (loadError(); as e) {
@@ -58,7 +93,7 @@
             <th>الفصل</th>
             <th>المعلم</th>
             <th>عدد الطلاب</th>
-            <th></th>
+            <th>إجراءات</th>
           </tr>
         </thead>
         <tbody>
@@ -67,7 +102,13 @@
               <td>{{ c.name }}</td>
               <td>{{ c.teacherName || '—' }}</td>
               <td>{{ c.studentCount }}</td>
-              <td><button type="button" class="link" (click)="select(c.id)">عرض الطلاب</button></td>
+              <td class="actions">
+                <button type="button" class="link" (click)="select(c.id)">عرض الطلاب</button>
+                @if (isAdmin) {
+                  <button type="button" class="link" (click)="startEdit(c)">تعديل</button>
+                  <button type="button" class="link danger-link" (click)="askDelete(c)">حذف</button>
+                }
+              </td>
             </tr>
           }
         </tbody>

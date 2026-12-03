@@ -10,6 +10,18 @@ export interface UserSummary {
   active: boolean;
 }
 
+export interface ParentOfStudent {
+  id: number;
+  fullName: string;
+  email: string;
+}
+
+export interface UpdateUser {
+  fullName: string;
+  email: string;
+  phone?: string;
+}
+
 export interface NewUser {
   role: Role;
   fullName: string;

@@ -1,5 +1,6 @@
 package com.nebras.support;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -88,6 +89,10 @@ public abstract class IntegrationTest {
     protected ResultActions postJson(String token, String url, Object body) throws Exception {
         return mvc.perform(post(url).header("Authorization", bearer(token))
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body)));
+    }
+
+    protected ResultActions deleteAs(String token, String url) throws Exception {
+        return mvc.perform(delete(url).header("Authorization", bearer(token)));
     }
 
     protected ResultActions putJson(String token, String url, Object body) throws Exception {

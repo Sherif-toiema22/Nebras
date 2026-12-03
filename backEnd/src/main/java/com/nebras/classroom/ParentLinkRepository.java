@@ -7,4 +7,6 @@ public interface ParentLinkRepository extends JpaRepository<ParentLink, ParentLi
     boolean existsByParentIdAndStudentId(Long parentId, Long studentId);
     List<ParentLink> findByStudentId(Long studentId);
     List<ParentLink> findByParentId(Long parentId);
+    void deleteByParentId(Long parentId);
+    void deleteByStudentId(Long studentId);
 }

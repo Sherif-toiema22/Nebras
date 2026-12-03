@@ -22,6 +22,9 @@
   @if (notice(); as n) {
     <div class="notice" role="status">{{ n }}</div>
   }
+  @if (actionError(); as e) {
+    <div class="alert" role="alert">{{ e }}</div>
+  }
 
   @if (showForm()) {
     <form class="form" [formGroup]="form" (ngSubmit)="save()" novalidate>
@@ -59,6 +62,96 @@
     </form>
   }
 
+  @if (action(); as a) {
+    <div class="panel" role="region" [attr.aria-label]="'إجراء على ' + a.user.fullName">
+      <div class="panel-head">
+        <strong>{{ a.user.fullName }}</strong>
+        <button type="button" class="link" (click)="close()">إغلاق</button>
+      </div>
+
+      @switch (a.kind) {
+        @case ('edit') {
+          <form class="form inner" [formGroup]="editForm" (ngSubmit)="saveEdit()" novalidate>
+            <div class="field">
+              <label for="e-name">الاسم الكامل</label>
+              <input id="e-name" formControlName="fullName" autocomplete="off" />
+              @if (editForm.controls.fullName.touched && editForm.controls.fullName.invalid) {
+                <small class="err">اكتب الاسم.</small>
+              }
+            </div>
+            <div class="field">
+              <label for="e-email">البريد الإلكتروني</label>
+              <input id="e-email" type="email" dir="ltr" formControlName="email" autocomplete="off" />
+              @if (editForm.controls.email.touched && editForm.controls.email.invalid) {
+                <small class="err">اكتب بريدًا صحيحًا.</small>
+              }
+            </div>
+            <div class="field">
+              <label for="e-phone">الهاتف</label>
+              <input id="e-phone" dir="ltr" formControlName="phone" autocomplete="off" />
+            </div>
+            <button type="submit" class="primary" [disabled]="busy()">{{ busy() ? 'جارٍ الحفظ...' : 'حفظ التعديلات' }}</button>
+          </form>
+        }
+        @case ('password') {
+          <form class="form inner" [formGroup]="passwordForm" (ngSubmit)="savePassword()" novalidate>
+            <div class="field">
+              <label for="p-new">كلمة السر الجديدة</label>
+              <input id="p-new" type="text" dir="ltr" formControlName="password" autocomplete="off" />
+              @if (passwordForm.controls.password.touched && passwordForm.controls.password.invalid) {
+                <small class="err">8 أحرف على الأقل.</small>
+              }
+              <small class="muted">أبلغ صاحب الحساب بالكلمة الجديدة بطريقة آمنة.</small>
+            </div>
+            <button type="submit" class="primary" [disabled]="busy()">{{ busy() ? 'جارٍ الحفظ...' : 'تغيير كلمة السر' }}</button>
+          </form>
+        }
+        @case ('delete') {
+          <div class="confirm">
+            <p>حذف <strong>{{ a.user.fullName }}</strong> نهائيًا؟ لا يمكن التراجع عن ذلك.</p>
+            <p class="muted">لو لديه حضور أو تقييمات أو فصول فلن يُحذف، والحل هو <strong>تعطيل</strong> الحساب.</p>
+            <div class="row-actions">
+              <button type="button" class="danger" [disabled]="busy()" (click)="confirmDelete()">
+                {{ busy() ? 'جارٍ الحذف...' : 'نعم، احذف' }}
+              </button>
+              <button type="button" class="ghost" (click)="close()">إلغاء</button>
+            </div>
+          </div>
+        }
+        @case ('parents') {
+          @if (parents().length === 0) {
+            <p class="muted">لا يوجد ولي أمر مربوط بهذا الطالب.</p>
+          } @else {
+            <ul class="parent-list">
+              @for (p of parents(); track p.id) {
+                <li>
+                  <span>{{ p.fullName }} <small dir="ltr" class="muted">{{ p.email }}</small></span>
+                  <button type="button" class="link" [disabled]="busy()" (click)="unlinkParent(p)">فك الربط</button>
+                </li>
+              }
+            </ul>
+          }
+          <div class="row-actions">
+            <select
+              aria-label="اختر ولي أمر"
+              [value]="parentToLink() ?? ''"
+              (change)="parentToLink.set($any($event.target).value ? +$any($event.target).value : null)"
+            >
+              <option value="">اختر ولي أمر لربطه</option>
+              @for (p of availableParents(); track p.id) {
+                <option [value]="p.id">{{ p.fullName }}</option>
+              }
+            </select>
+            <button type="button" class="primary" [disabled]="parentToLink() === null || busy()" (click)="linkParent()">ربط</button>
+          </div>
+          @if (allParents().length === 0) {
+            <p class="muted">لا يوجد أولياء أمور مسجّلون. أضفهم أولًا من صفحة أولياء الأمور.</p>
+          }
+        }
+      }
+    </div>
+  }
+
   @if (loading()) {
     <p class="state">جارٍ التحميل...</p>
   } @else if (loadError(); as e) {
@@ -74,16 +167,28 @@
             <th>البريد الإلكتروني</th>
             <th>الهاتف</th>
             <th>الحالة</th>
+            <th>إجراءات</th>
           </tr>
         </thead>
         <tbody>
           @for (u of filtered(); track u.id) {
-            <tr>
+            <tr [class.inactive]="!u.active">
               <td>{{ u.fullName }}</td>
               <td dir="ltr" class="ltr">{{ u.email }}</td>
               <td dir="ltr" class="ltr">{{ u.phone || '—' }}</td>
               <td>
                 <span class="badge" [class.off]="!u.active">{{ u.active ? 'نشط' : 'موقوف' }}</span>
+              </td>
+              <td class="actions">
+                <button type="button" class="link" (click)="open('edit', u)">تعديل</button>
+                <button type="button" class="link" (click)="open('password', u)">كلمة السر</button>
+                @if (role() === 'STUDENT') {
+                  <button type="button" class="link" (click)="open('parents', u)">أولياء الأمور</button>
+                }
+                <button type="button" class="link" [disabled]="busy()" (click)="toggleActive(u)">
+                  {{ u.active ? 'تعطيل' : 'تفعيل' }}
+                </button>
+                <button type="button" class="link danger-link" (click)="open('delete', u)">حذف</button>
               </td>
             </tr>
           }

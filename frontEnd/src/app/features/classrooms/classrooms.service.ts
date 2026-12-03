@@ -15,6 +15,14 @@ export class ClassroomsService {
     return this.http.post<{ id: number }>('/api/admin/classrooms', { name, teacherId });
   }
 
+  update(id: number, name: string, teacherId: number): Observable<void> {
+    return this.http.put<void>(`/api/admin/classrooms/${id}`, { name, teacherId });
+  }
+
+  remove(id: number): Observable<void> {
+    return this.http.delete<void>(`/api/admin/classrooms/${id}`);
+  }
+
   addStudent(classroomId: number, studentId: number): Observable<void> {
     return this.http.post<void>(`/api/admin/classrooms/${classroomId}/students`, { studentId });
   }

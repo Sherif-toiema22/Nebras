@@ -37,6 +37,14 @@ export class ClassroomList {
   protected readonly selected = computed(() => this.classrooms().find((c) => c.id === this.selectedId()) ?? null);
   protected readonly studentToAdd = signal<number | null>(null);
 
+  protected readonly editing = signal<ClassroomSummary | null>(null);
+  protected readonly deleting = signal<ClassroomSummary | null>(null);
+  protected readonly busy = signal(false);
+  protected readonly editForm = this.fb.group({
+    name: ['', [Validators.required, Validators.maxLength(80)]],
+    teacherId: [0, [Validators.min(1)]],
+  });
+
   protected readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(80)]],
     teacherId: [0, [Validators.min(1)]],
@@ -77,6 +85,70 @@ export class ClassroomList {
         this.error.set(this.messageFor(e));
       },
     });
+  }
+
+  protected startEdit(c: ClassroomSummary): void {
+    this.deleting.set(null);
+    this.error.set(null);
+    this.notice.set(null);
+    this.editForm.reset({ name: c.name, teacherId: c.teacherId });
+    this.editing.set(c);
+  }
+
+  protected saveEdit(): void {
+    const c = this.editing();
+    if (!c || this.busy()) return;
+    if (this.editForm.invalid) {
+      this.editForm.markAllAsTouched();
+      return;
+    }
+    this.busy.set(true);
+    this.error.set(null);
+    const { name, teacherId } = this.editForm.getRawValue();
+    this.api.update(c.id, name.trim(), Number(teacherId)).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.editing.set(null);
+        this.notice.set('تم حفظ تعديلات الفصل.');
+        this.reload();
+      },
+      error: (e: unknown) => {
+        this.busy.set(false);
+        this.error.set(this.messageFor(e));
+      },
+    });
+  }
+
+  protected askDelete(c: ClassroomSummary): void {
+    this.editing.set(null);
+    this.error.set(null);
+    this.notice.set(null);
+    this.deleting.set(c);
+  }
+
+  protected confirmDelete(): void {
+    const c = this.deleting();
+    if (!c || this.busy()) return;
+    this.busy.set(true);
+    this.error.set(null);
+    this.api.remove(c.id).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.deleting.set(null);
+        if (this.selectedId() === c.id) this.selectedId.set(null);
+        this.notice.set(`تم حذف الفصل ${c.name}.`);
+        this.reload();
+      },
+      error: (e: unknown) => {
+        this.busy.set(false);
+        this.error.set(this.messageFor(e, 'delete'));
+      },
+    });
+  }
+
+  protected cancelPanels(): void {
+    this.editing.set(null);
+    this.deleting.set(null);
   }
 
   protected select(id: number): void {
@@ -131,8 +203,10 @@ export class ClassroomList {
     });
   }
 
-  private messageFor(err: unknown): string {
+  private messageFor(err: unknown, ctx?: 'delete'): string {
     if (err instanceof HttpErrorResponse) {
+      if (err.status === 409 && ctx === 'delete') return 'الفصل فيه طلاب. انقلهم إلى فصل آخر أولًا ثم احذفه.';
+      if (err.status === 404) return 'الفصل غير موجود (ربما حُذف). حدّث الصفحة.';
       if (err.status === 403) return 'ليست لديك صلاحية لهذه العملية.';
       if (err.status === 400) return 'تأكد من صحة البيانات (اختر معلمًا للفصل).';
       if (err.status === 0 || err.status >= 500) return 'تعذّر الاتصال بالخادم. تأكد أن الخلفية تعمل.';
