@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Role } from '../../core/auth/session';
+import { Child } from '../family/family.model';
 import { NewUser, ParentOfStudent, UpdateUser, UserSummary } from './user.model';
 
 @Injectable({ providedIn: 'root' })
@@ -30,6 +31,10 @@ export class UsersService {
 
   parentsOf(studentId: number): Observable<ParentOfStudent[]> {
     return this.http.get<ParentOfStudent[]>(`/api/admin/students/${studentId}/parents`);
+  }
+
+  childrenOf(parentId: number): Observable<Child[]> {
+    return this.http.get<Child[]>(`/api/admin/parents/${parentId}/children`);
   }
 
   linkParent(parentId: number, studentId: number): Observable<void> {

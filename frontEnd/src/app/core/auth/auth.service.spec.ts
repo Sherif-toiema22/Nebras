@@ -37,6 +37,13 @@ describe('AuthService', () => {
     expect(auth.token).toBe(token);
   });
 
+  it('reads the user id from the token subject', () => {
+    expect(auth.userId()).toBeNull();
+    auth.login('a@x.com', 'secret').subscribe();
+    http.expectOne('/api/auth/login').flush({ token: fakeJwt(3600), role: 'STUDENT', name: 'S' });
+    expect(auth.userId()).toBe(1);
+  });
+
   it('clears the session on logout', () => {
     auth.login('a@x.com', 'secret').subscribe();
     http.expectOne('/api/auth/login').flush({ token: fakeJwt(3600), role: 'ADMIN', name: 'Admin' });

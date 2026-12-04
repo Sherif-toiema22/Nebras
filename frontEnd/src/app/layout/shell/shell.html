@@ -19,11 +19,13 @@
       @if (isAdmin()) {
         <a class="menu-item" routerLink="/students" routerLinkActive="active"><span>♙</span> الطلاب</a>
         <a class="menu-item" routerLink="/teachers" routerLinkActive="active"><span>♧</span> المدرسون</a>
+        <a class="menu-item" routerLink="/parents" routerLinkActive="active"><span>♡</span> أولياء الأمور</a>
       }
       @if (isStaff()) {
         <a class="menu-item" routerLink="/groups" routerLinkActive="active"><span>▤</span> المجموعات والحصص</a>
         <a class="menu-item" routerLink="/attendance" routerLinkActive="active"><span>▣</span> الحضور</a>
         <a class="menu-item" routerLink="/ratings" routerLinkActive="active"><span>★</span> التقييم</a>
+        <a class="menu-item" routerLink="/top" routerLinkActive="active"><span>♕</span> أوائل الشهر</a>
       }
       @if (isAdmin()) {
         <a class="menu-item" routerLink="/accounts" routerLinkActive="active"><span>◈</span> الحسابات</a>

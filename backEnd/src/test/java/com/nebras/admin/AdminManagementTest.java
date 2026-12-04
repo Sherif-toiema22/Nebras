@@ -217,6 +217,18 @@ class AdminManagementTest extends IntegrationTest {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    void adminCanSeeTheChildrenOfAParent() throws Exception {
+        Fixture f = createFixture();
+
+        JsonNode children = read(getAs(f.adminToken(), "/api/admin/parents/" + f.parent().id() + "/children").andExpect(status().isOk()));
+        assertThat(children).hasSize(1);
+        assertThat(children.get(0).get("id").asLong()).isEqualTo(f.student().id());
+
+        getAs(f.adminToken(), "/api/admin/parents/" + f.student().id() + "/children").andExpect(status().isBadRequest());
+        getAs(f.teacherToken(), "/api/admin/parents/" + f.parent().id() + "/children").andExpect(status().isForbidden());
+    }
+
     // ---------- الصلاحيات ----------
 
     @Test

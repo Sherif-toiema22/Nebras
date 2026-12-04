@@ -3,6 +3,8 @@ package com.nebras.admin;
 import com.nebras.admin.AdminDtos.*;
 import com.nebras.classroom.*;
 import com.nebras.notification.NotificationRepository;
+import com.nebras.parent.ChildSummary;
+import com.nebras.parent.ParentService;
 import com.nebras.user.Role;
 import com.nebras.user.User;
 import com.nebras.user.UserRepository;
@@ -21,12 +23,15 @@ public class AdminService {
     private final StudentRepository students;
     private final ParentLinkRepository links;
     private final NotificationRepository notifications;
+    private final ParentService parentService;
     private final PasswordEncoder encoder;
 
     public AdminService(UserRepository users, ClassroomRepository classrooms, StudentRepository students,
-                        ParentLinkRepository links, NotificationRepository notifications, PasswordEncoder encoder) {
+                        ParentLinkRepository links, NotificationRepository notifications, ParentService parentService,
+                        PasswordEncoder encoder) {
         this.users = users; this.classrooms = classrooms; this.students = students;
-        this.links = links; this.notifications = notifications; this.encoder = encoder;
+        this.links = links; this.notifications = notifications; this.parentService = parentService;
+        this.encoder = encoder;
     }
 
     @Transactional
@@ -180,6 +185,12 @@ public class AdminService {
                 .map(p -> new ParentOfStudent(p.getId(), p.getFullName(), p.getEmail()))
                 .sorted(java.util.Comparator.comparing(ParentOfStudent::fullName))
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ChildSummary> childrenOf(long parentId) {
+        requireRole(parentId, Role.PARENT);
+        return parentService.children(parentId);
     }
 
     @Transactional

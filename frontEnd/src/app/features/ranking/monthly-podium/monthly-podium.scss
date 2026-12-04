@@ -1,0 +1,92 @@
+.box {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 23px;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.head h2 {
+  margin: 0 0 4px;
+  color: var(--navy);
+}
+
+.head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+input {
+  padding: 8px 10px;
+  border: 1px solid #cfd6e1;
+  border-radius: 9px;
+  font: inherit;
+}
+
+input:focus-visible {
+  outline: 3px solid rgb(198 164 92 / 55%);
+  outline-offset: 1px;
+}
+
+.state {
+  color: var(--muted);
+  text-align: center;
+  padding: 22px 0;
+}
+
+.podium {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.podium li {
+  flex: 1 1 150px;
+  max-width: 230px;
+  text-align: center;
+  background: #f9fafc;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.podium li.first {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: white;
+  padding-block: 24px;
+}
+
+.medal {
+  font-size: 30px;
+}
+
+.podium small {
+  opacity: 0.8;
+}
+
+.me {
+  text-align: center;
+  margin: 16px 0 0;
+  color: var(--navy);
+}
+
+.muted {
+  color: var(--muted);
+}

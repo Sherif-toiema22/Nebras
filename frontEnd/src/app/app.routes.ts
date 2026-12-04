@@ -43,6 +43,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/users/pages/user-list/user-list').then((m) => m.UserList),
       },
       {
+        path: 'parents',
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN'], title: 'أولياء الأمور', subtitle: 'إدارة أولياء الأمور وربطهم بأبنائهم', role: 'PARENT', singular: 'ولي أمر', plural: 'أولياء الأمور' },
+        loadComponent: () => import('./features/users/pages/user-list/user-list').then((m) => m.UserList),
+      },
+      {
         path: 'groups',
         canActivate: [roleGuard],
         data: { roles: ['ADMIN', 'TEACHER'], title: 'المجموعات والحصص', subtitle: 'الفصول وطلابها' },
@@ -61,6 +67,12 @@ export const routes: Routes = [
         canActivate: [roleGuard],
         data: { roles: ['ADMIN', 'TEACHER'], title: 'التقييم', subtitle: 'تقييم الطلاب شهريًا' },
         loadComponent: () => import('./features/ratings/pages/rating-sheet/rating-sheet').then((m) => m.RatingSheet),
+      },
+      {
+        path: 'top',
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN', 'TEACHER'], title: 'أوائل الشهر', subtitle: 'ترتيب الطلاب بحسب التقييم' },
+        loadComponent: () => import('./features/ranking/pages/top-sheet/top-sheet').then((m) => m.TopSheet),
       },
       {
         path: 'accounts',

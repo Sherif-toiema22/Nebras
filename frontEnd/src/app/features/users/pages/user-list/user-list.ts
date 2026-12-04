@@ -3,10 +3,11 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { Role } from '../../../../core/auth/session';
+import { Child } from '../../../family/family.model';
 import { ParentOfStudent, UserSummary } from '../../user.model';
 import { UsersService } from '../../users.service';
 
-type ActionKind = 'edit' | 'password' | 'delete' | 'parents';
+type ActionKind = 'edit' | 'password' | 'delete' | 'parents' | 'children';
 type Context = 'load' | 'create' | 'edit' | 'password' | 'delete' | 'active' | 'parents';
 
 /** صفحة واحدة تخدم الطلاب والمدرسين وأولياء الأمور؛ الدور يصلها من بيانات المسار (data.role). */
@@ -42,6 +43,9 @@ export class UserList {
   protected readonly parents = signal<ParentOfStudent[]>([]);
   protected readonly allParents = signal<UserSummary[]>([]);
   protected readonly parentToLink = signal<number | null>(null);
+  protected readonly children = signal<Child[]>([]);
+  protected readonly allStudents = signal<UserSummary[]>([]);
+  protected readonly studentToLink = signal<number | null>(null);
 
   protected readonly filtered = computed(() => {
     const q = this.query().trim().toLowerCase();
@@ -54,6 +58,11 @@ export class UserList {
   protected readonly availableParents = computed(() => {
     const linked = new Set(this.parents().map((p) => p.id));
     return this.allParents().filter((p) => p.active && !linked.has(p.id));
+  });
+
+  protected readonly availableStudents = computed(() => {
+    const linked = new Set(this.children().map((c) => c.id));
+    return this.allStudents().filter((s) => s.active && !linked.has(s.id));
   });
 
   protected readonly form = this.fb.group({
@@ -126,6 +135,8 @@ export class UserList {
       this.passwordForm.reset();
     } else if (kind === 'parents') {
       this.loadParents(user.id);
+    } else if (kind === 'children') {
+      this.loadChildren(user.id);
     }
   }
 
@@ -134,6 +145,8 @@ export class UserList {
     this.actionError.set(null);
     this.parents.set([]);
     this.parentToLink.set(null);
+    this.children.set([]);
+    this.studentToLink.set(null);
   }
 
   protected saveEdit(): void {
@@ -233,6 +246,55 @@ export class UserList {
     });
   }
 
+  // ---------- أبناء ولي الأمر ----------
+
+  protected linkStudent(): void {
+    const current = this.action();
+    const studentId = this.studentToLink();
+    if (!current || studentId === null || this.busy()) return;
+    this.busy.set(true);
+    this.actionError.set(null);
+    this.api.linkParent(current.user.id, studentId).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.studentToLink.set(null);
+        this.loadChildren(current.user.id);
+      },
+      error: (err: unknown) => {
+        this.busy.set(false);
+        this.actionError.set(this.messageFor(err, 'parents'));
+      },
+    });
+  }
+
+  protected unlinkChild(child: Child): void {
+    const current = this.action();
+    if (!current || this.busy()) return;
+    this.busy.set(true);
+    this.actionError.set(null);
+    this.api.unlinkParent(current.user.id, child.id).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.loadChildren(current.user.id);
+      },
+      error: (err: unknown) => {
+        this.busy.set(false);
+        this.actionError.set(this.messageFor(err, 'parents'));
+      },
+    });
+  }
+
+  private loadChildren(parentId: number): void {
+    this.api.childrenOf(parentId).subscribe({
+      next: (list) => this.children.set(list),
+      error: (err: unknown) => this.actionError.set(this.messageFor(err, 'parents')),
+    });
+    this.api.list('STUDENT').subscribe({
+      next: (list) => this.allStudents.set(list),
+      error: () => undefined,
+    });
+  }
+
   private loadParents(studentId: number): void {
     this.api.parentsOf(studentId).subscribe({
       next: (list) => this.parents.set(list),
@@ -271,6 +333,7 @@ export class UserList {
       if (err.status === 403) return 'ليست لديك صلاحية لهذه العملية.';
       if (err.status === 400) {
         if (ctx === 'active' || ctx === 'delete') return 'لا يمكن تنفيذ هذه العملية على حسابك أنت أو على حساب مدير.';
+        if (ctx === 'parents') return 'الطالب غير مسجل في فصل. أضفه إلى فصل أولًا ثم اربطه.';
         return 'تأكد من صحة البيانات (كلمة السر 8 أحرف على الأقل).';
       }
       if (err.status === 0 || err.status >= 500) return 'تعذّر الاتصال بالخادم. تأكد أن الخلفية تعمل.';

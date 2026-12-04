@@ -200,3 +200,93 @@ describe('UserList', () => {
     http.verify();
   });
 });
+
+describe('UserList (parents tab)', () => {
+  const parent = { id: 4, role: 'PARENT', fullName: 'Father One', email: 'f1@x.com', phone: null, active: true };
+
+  function setup() {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const fixture = TestBed.createComponent(UserList);
+    fixture.componentRef.setInput('role', 'PARENT');
+    fixture.componentRef.setInput('singular', 'ولي أمر');
+    fixture.componentRef.setInput('plural', 'أولياء الأمور');
+    fixture.detectChanges();
+    const http = TestBed.inject(HttpTestingController);
+    const el = fixture.nativeElement as HTMLElement;
+    http.expectOne((r) => r.url === '/api/admin/users' && r.params.get('role') === 'PARENT').flush([parent]);
+    fixture.detectChanges();
+    const button = (text: string) =>
+      Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim() === text) as HTMLButtonElement;
+    const openChildren = () => {
+      button('الأبناء').click();
+      http.expectOne('/api/admin/parents/4/children').flush([{ id: 3, fullName: 'Ahmed Samir', classroomId: 1, classroomName: '3/2' }]);
+      http
+        .expectOne((r) => r.url === '/api/admin/users' && r.params.get('role') === 'STUDENT')
+        .flush([
+          { id: 3, role: 'STUDENT', fullName: 'Ahmed Samir', email: 's@x.com', phone: null, active: true },
+          { id: 6, role: 'STUDENT', fullName: 'Sara Ali', email: 'sa@x.com', phone: null, active: true },
+        ]);
+      fixture.detectChanges();
+    };
+    return { fixture, http, el, button, openChildren };
+  }
+
+  it('lists the children of a parent and offers only students not already linked', () => {
+    const { el, http, openChildren } = setup();
+    openChildren();
+
+    expect(el.querySelector('.parent-list')?.textContent).toContain('Ahmed Samir');
+    const options = Array.from(el.querySelectorAll('select option')).map((o) => o.textContent?.trim());
+    expect(options).toContain('Sara Ali');
+    expect(options).not.toContain('Ahmed Samir');
+    http.verify();
+  });
+
+  it('links another student to the parent', () => {
+    const { fixture, http, el, button, openChildren } = setup();
+    openChildren();
+
+    const select = el.querySelector('select[aria-label="اختر طالبًا"]') as HTMLSelectElement;
+    select.value = '6';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    button('ربط').click();
+
+    const req = http.expectOne('/api/admin/parent-links');
+    expect(req.request.body).toEqual({ parentId: 4, studentId: 6 });
+    req.flush(null);
+    http.expectOne('/api/admin/parents/4/children').flush([]);
+    http.expectOne((r) => r.url === '/api/admin/users' && r.params.get('role') === 'STUDENT').flush([]);
+    http.verify();
+  });
+
+  it('explains when the student is not in a classroom yet (400)', () => {
+    const { fixture, http, el, button, openChildren } = setup();
+    openChildren();
+
+    const select = el.querySelector('select[aria-label="اختر طالبًا"]') as HTMLSelectElement;
+    select.value = '6';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    button('ربط').click();
+    http.expectOne('/api/admin/parent-links').flush('x', { status: 400, statusText: 'Bad Request' });
+    fixture.detectChanges();
+
+    expect(el.querySelector('.alert')?.textContent).toContain('غير مسجل في فصل');
+    http.verify();
+  });
+
+  it('does not show the children button for students', () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const fixture = TestBed.createComponent(UserList);
+    fixture.componentRef.setInput('role', 'STUDENT');
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController)
+      .expectOne((r) => r.url === '/api/admin/users')
+      .flush([{ id: 3, role: 'STUDENT', fullName: 'A', email: 'a@x.com', phone: null, active: true }]);
+    fixture.detectChanges();
+    const labels = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button')).map((b) => b.textContent?.trim());
+    expect(labels).not.toContain('الأبناء');
+  });
+});
+

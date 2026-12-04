@@ -1,6 +1,7 @@
 package com.nebras.admin;
 
 import com.nebras.admin.AdminDtos.*;
+import com.nebras.parent.ChildSummary;
 import com.nebras.security.AuthUser;
 import com.nebras.user.Role;
 import jakarta.validation.Valid;
@@ -60,6 +61,9 @@ public class AdminController {
 
     @GetMapping("/students/{id}/parents")
     public List<ParentOfStudent> parentsOf(@PathVariable long id) { return service.parentsOf(id); }
+
+    @GetMapping("/parents/{id}/children")
+    public List<ChildSummary> childrenOf(@PathVariable long id) { return service.childrenOf(id); }
 
     @DeleteMapping("/parent-links/{parentId}/{studentId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

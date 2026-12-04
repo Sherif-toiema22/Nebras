@@ -1,0 +1,86 @@
+<section class="card">
+  <div class="controls">
+    <div class="field">
+      <label for="classroom">الفصل</label>
+      <select id="classroom" (change)="selectClassroom($any($event.target).value ? +$any($event.target).value : null)">
+        <option value="" [selected]="classroomId() === null">اختر الفصل</option>
+        @for (c of classrooms(); track c.id) {
+          <option [value]="c.id" [selected]="c.id === classroomId()">{{ c.name }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="month">الشهر</label>
+      <input id="month" type="month" [value]="month()" (change)="setMonth($any($event.target).value)" />
+    </div>
+  </div>
+
+  @if (error(); as e) {
+    <div class="alert" role="alert">{{ e }}</div>
+  }
+
+  @if (loadingClassrooms()) {
+    <p class="state">جارٍ التحميل...</p>
+  } @else if (classrooms().length === 0 && !error()) {
+    <p class="state">لا توجد فصول مسندة إليك بعد.</p>
+  } @else if (classroomId() === null) {
+    <p class="state">اختر فصلًا لعرض أوائل الشهر.</p>
+  } @else if (loading()) {
+    <p class="state">جارٍ التحميل...</p>
+  } @else if (top(); as t) {
+    @if (t.ranked.length === 0) {
+      <p class="state">لا يوجد طلاب مُقيَّمون في هذا الشهر. قيّم الطلاب أولًا من صفحة التقييم.</p>
+    } @else {
+      <ol class="podium">
+        @for (p of podium(); track p.studentId) {
+          <li [class.first]="p.rank === 1">
+            <span class="medal" aria-hidden="true">{{ medals[p.rank] }}</span>
+            <strong>{{ p.fullName }}</strong>
+            <small>المركز {{ p.rank }} · {{ p.score }} نقطة</small>
+          </li>
+        }
+      </ol>
+
+      <h3>الترتيب الكامل</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المركز</th>
+              <th>الطالب</th>
+              <th>الدرجة</th>
+              <th>الالتزام</th>
+              <th>المشاركة</th>
+              <th>الواجب</th>
+              <th>السلوك</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of t.ranked; track r.studentId) {
+              <tr>
+                <td>{{ r.rank }}</td>
+                <td>{{ r.fullName }}</td>
+                <td><strong>{{ r.score }}</strong></td>
+                <td>{{ r.commitment }}</td>
+                <td>{{ r.participation }}</td>
+                <td>{{ r.homework }}</td>
+                <td>{{ r.behavior }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="rule">
+        الدرجة من 100 = مجموع المعايير الأربعة × 5. عند التعادل: الأعلى في السلوك ثم الالتزام. ومن تساووا تمامًا يتشاركون المركز.
+        الطالب وولي أمره يريان أول 3 وترتيب الطالب نفسه فقط.
+      </p>
+    }
+
+    @if (t.unrated.length > 0) {
+      <div class="unrated">
+        <strong>لم يُقيَّموا بعد ({{ t.unrated.length }}):</strong>
+        {{ unratedNames(t) }}
+      </div>
+    }
+  }
+</section>

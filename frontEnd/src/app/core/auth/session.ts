@@ -16,6 +16,19 @@ export const ROLE_LABELS: Record<Role, string> = {
   STUDENT: 'الطالب',
 };
 
+/** رقم المستخدم من حقل sub في التوكن (للعرض فقط، والخادم هو الحَكَم) */
+export function userIdFromToken(token: string): number | null {
+  try {
+    const payload = token.split('.')[1];
+    if (!payload) return null;
+    const json = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
+    const sub = Number((JSON.parse(json) as { sub?: unknown }).sub);
+    return Number.isInteger(sub) ? sub : null;
+  } catch {
+    return null;
+  }
+}
+
 /** الصفحة الرئيسية لكل دور بعد الدخول */
 export function homeFor(role: Role | undefined): string {
   return role === 'PARENT' ? '/family' : '/dashboard';

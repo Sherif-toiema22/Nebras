@@ -2,7 +2,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
-import { LoginResponse, Session, isTokenExpired } from './session';
+import { LoginResponse, Session, isTokenExpired, userIdFromToken } from './session';
 
 const STORAGE_KEY = 'nebras.session';
 
@@ -14,6 +14,10 @@ export class AuthService {
 
   readonly session = this.state.asReadonly();
   readonly isLoggedIn = computed(() => this.state() !== null);
+  readonly userId = computed(() => {
+    const token = this.state()?.token;
+    return token ? userIdFromToken(token) : null;
+  });
 
   get token(): string | null {
     return this.state()?.token ?? null;

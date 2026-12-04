@@ -16,7 +16,12 @@ describe('FamilyHome', () => {
     return { fixture, http, el: fixture.nativeElement as HTMLElement };
   }
 
-  it('shows the child attendance and the unread notification', () => {
+  /** بعد اختيار الابن يظهر مكوّن أوائل الشهر ويطلب بياناته */
+  function flushTop(http: HttpTestingController, body: object = { month: '2026-12', podium: [], me: null, rankedCount: 0 }) {
+    http.expectOne((r) => r.url === '/api/students/3/top').flush(body);
+  }
+
+  it('shows the child attendance, rating, ranking place and the unread notification', () => {
     const { fixture, http, el } = setup();
     http.expectOne('/api/students/3/ratings').flush([
       { month: '2026-11-01', commitment: 4, participation: 5, homework: 3, behavior: 4, average: 4.0, note: 'ممتاز' },
@@ -30,6 +35,13 @@ describe('FamilyHome', () => {
       attendancePercent: 50,
     });
     fixture.detectChanges();
+    flushTop(http, {
+      month: '2026-12',
+      podium: [{ rank: 1, fullName: 'Sara Ali', score: 100 }],
+      me: { rank: 2, score: 80 },
+      rankedCount: 2,
+    });
+    fixture.detectChanges();
 
     expect(el.textContent).toContain('50٪');
     expect(el.textContent).toContain('Ahmed Samir');
@@ -37,6 +49,8 @@ describe('FamilyHome', () => {
     expect(el.textContent).toContain('1 غير مقروء');
     expect(el.textContent).toContain('4 / 5');
     expect(el.textContent).toContain('ممتاز');
+    expect(el.textContent).toContain('Sara Ali');
+    expect(el.textContent).toContain('ترتيبك: 2 من 2');
     http.verify();
   });
 
@@ -45,6 +59,7 @@ describe('FamilyHome', () => {
     http.expectOne('/api/students/3/ratings').flush([]);
     http.expectOne('/api/students/3/attendance').flush({ records: [], total: 0, attendancePercent: 100 });
     fixture.detectChanges();
+    flushTop(http);
 
     (el.querySelector('.notes .ghost') as HTMLButtonElement).click();
     http.expectOne('/api/notifications/1/read').flush(null);

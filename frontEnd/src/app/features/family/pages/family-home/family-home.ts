@@ -2,13 +2,14 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { STATUS_LABELS } from '../../../classrooms/classroom.model';
 import { StarRating } from '../../../../shared/star-rating/star-rating';
+import { MonthlyPodium } from '../../../ranking/monthly-podium/monthly-podium';
 import { RatingHistoryItem } from '../../../ratings/rating.model';
 import { RatingsService } from '../../../ratings/ratings.service';
 import { AppNotification, Child, StudentAttendance } from '../../family.model';
 import { FamilyService } from '../../family.service';
 
 @Component({
-  imports: [StarRating],
+  imports: [StarRating, MonthlyPodium],
   selector: 'app-family-home',
   styleUrl: './family-home.scss',
   templateUrl: './family-home.html',

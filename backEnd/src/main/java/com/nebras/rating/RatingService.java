@@ -24,7 +24,7 @@ public class RatingService {
     }
 
     /** "2026-11" ← أول يوم في الشهر. أي صيغة أخرى = 400. */
-    static LocalDate monthStart(String month) {
+    public static LocalDate monthStart(String month) {
         try {
             return YearMonth.parse(month).atDay(1);
         } catch (DateTimeParseException e) {

@@ -1,0 +1,42 @@
+<section class="box">
+  <div class="head">
+    <div>
+      <h2>أوائل الشهر</h2>
+      <p>بحسب تقييم المعلم</p>
+    </div>
+    <input
+      type="month"
+      aria-label="الشهر"
+      [value]="month()"
+      (change)="setMonth($any($event.target).value)"
+    />
+  </div>
+
+  @if (loading()) {
+    <p class="state">جارٍ التحميل...</p>
+  } @else if (error(); as e) {
+    <p class="state">{{ e }}</p>
+  } @else if (data(); as d) {
+    @if (d.podium.length === 0) {
+      <p class="state">لم يُعلَن ترتيب هذا الشهر بعد.</p>
+    } @else {
+      <ol class="podium">
+        @for (p of d.podium; track $index) {
+          <li [class.first]="p.rank === 1">
+            <span class="medal" aria-hidden="true">{{ medals[p.rank] }}</span>
+            <strong>{{ p.fullName }}</strong>
+            <small>المركز {{ p.rank }} · {{ p.score }} نقطة</small>
+          </li>
+        }
+      </ol>
+    }
+
+    @if (d.me; as me) {
+      <p class="me">
+        ترتيبك: <strong>{{ me.rank }}</strong> من {{ d.rankedCount }} · {{ me.score }} نقطة
+      </p>
+    } @else if (d.podium.length > 0) {
+      <p class="me muted">لم يُقيَّم هذا الشهر بعد.</p>
+    }
+  }
+</section>

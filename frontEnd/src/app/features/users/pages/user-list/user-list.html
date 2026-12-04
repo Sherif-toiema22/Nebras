@@ -118,6 +118,34 @@
             </div>
           </div>
         }
+        @case ('children') {
+          @if (children().length === 0) {
+            <p class="muted">لا يوجد أبناء مربوطون بهذا الحساب.</p>
+          } @else {
+            <ul class="parent-list">
+              @for (c of children(); track c.id) {
+                <li>
+                  <span>{{ c.fullName }} <small class="muted">{{ c.classroomName }}</small></span>
+                  <button type="button" class="link" [disabled]="busy()" (click)="unlinkChild(c)">فك الربط</button>
+                </li>
+              }
+            </ul>
+          }
+          <div class="row-actions">
+            <select
+              aria-label="اختر طالبًا"
+              [value]="studentToLink() ?? ''"
+              (change)="studentToLink.set($any($event.target).value ? +$any($event.target).value : null)"
+            >
+              <option value="">اختر طالبًا لربطه</option>
+              @for (s of availableStudents(); track s.id) {
+                <option [value]="s.id">{{ s.fullName }}</option>
+              }
+            </select>
+            <button type="button" class="primary" [disabled]="studentToLink() === null || busy()" (click)="linkStudent()">ربط</button>
+          </div>
+          <p class="muted">لا يُربط إلا طالب مسجّل في فصل.</p>
+        }
         @case ('parents') {
           @if (parents().length === 0) {
             <p class="muted">لا يوجد ولي أمر مربوط بهذا الطالب.</p>
@@ -184,6 +212,9 @@
                 <button type="button" class="link" (click)="open('password', u)">كلمة السر</button>
                 @if (role() === 'STUDENT') {
                   <button type="button" class="link" (click)="open('parents', u)">أولياء الأمور</button>
+                }
+                @if (role() === 'PARENT') {
+                  <button type="button" class="link" (click)="open('children', u)">الأبناء</button>
                 }
                 <button type="button" class="link" [disabled]="busy()" (click)="toggleActive(u)">
                   {{ u.active ? 'تعطيل' : 'تفعيل' }}
