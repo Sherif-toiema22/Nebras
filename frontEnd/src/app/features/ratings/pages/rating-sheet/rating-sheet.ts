@@ -1,6 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { StarRating } from '../../../../shared/star-rating/star-rating';
+import { HomeworkSummaryRow } from '../../../homework/homework.model';
+import { HomeworkService } from '../../../homework/homework.service';
 import { ClassroomSummary } from '../../../classrooms/classroom.model';
 import { ClassroomsService } from '../../../classrooms/classrooms.service';
 import { CRITERIA, Criterion, RatingRow, currentMonth, isComplete } from '../../rating.model';
@@ -15,6 +17,7 @@ import { RatingsService } from '../../ratings.service';
 export class RatingSheet {
   private readonly classroomsApi = inject(ClassroomsService);
   private readonly api = inject(RatingsService);
+  private readonly homeworkApi = inject(HomeworkService);
 
   protected readonly criteria = CRITERIA;
 
@@ -22,6 +25,8 @@ export class RatingSheet {
   protected readonly classroomId = signal<number | null>(null);
   protected readonly month = signal(currentMonth());
   protected readonly rows = signal<RatingRow[]>([]);
+  /** اقتراحات نجوم الواجب من نسبة التسليم، بحسب رقم الطالب */
+  protected readonly hints = signal<Record<number, HomeworkSummaryRow>>({});
 
   protected readonly loadingClassrooms = signal(true);
   protected readonly loadingRows = signal(false);
@@ -63,6 +68,10 @@ export class RatingSheet {
   protected rate(studentId: number, key: Criterion, value: number): void {
     this.rows.update((rows) => rows.map((r) => (r.studentId === studentId ? { ...r, [key]: value } : r)));
     this.touch();
+  }
+
+  protected applyHint(studentId: number, stars: number): void {
+    this.rate(studentId, 'homework', stars);
   }
 
   protected setNote(studentId: number, note: string): void {
@@ -124,6 +133,11 @@ export class RatingSheet {
     this.error.set(null);
     if (id === null) return;
     this.loadingRows.set(true);
+    this.hints.set({});
+    this.homeworkApi.summary(id, this.month()).subscribe({
+      next: (list) => this.hints.set(Object.fromEntries(list.map((s) => [s.studentId, s]))),
+      error: () => undefined,
+    });
     this.api.sheet(id, this.month()).subscribe({
       next: (rows) => {
         this.rows.set(rows);

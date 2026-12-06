@@ -21,15 +21,18 @@
         <a class="menu-item" routerLink="/teachers" routerLinkActive="active"><span>♧</span> المدرسون</a>
         <a class="menu-item" routerLink="/parents" routerLinkActive="active"><span>♡</span> أولياء الأمور</a>
       }
+      @if (isStudent()) {
+        <a class="menu-item" routerLink="/my-homework" routerLinkActive="active"><span>✎</span> واجباتي</a>
+      }
       @if (isStaff()) {
         <a class="menu-item" routerLink="/groups" routerLinkActive="active"><span>▤</span> المجموعات والحصص</a>
         <a class="menu-item" routerLink="/attendance" routerLinkActive="active"><span>▣</span> الحضور</a>
+        <a class="menu-item" routerLink="/homework" routerLinkActive="active"><span>✎</span> الواجبات</a>
         <a class="menu-item" routerLink="/ratings" routerLinkActive="active"><span>★</span> التقييم</a>
         <a class="menu-item" routerLink="/top" routerLinkActive="active"><span>♕</span> أوائل الشهر</a>
+        <a class="menu-item" routerLink="/subscriptions" routerLinkActive="active"><span>◈</span> الاشتراكات</a>
       }
-      @if (isAdmin()) {
-        <a class="menu-item" routerLink="/accounts" routerLinkActive="active"><span>◈</span> الحسابات</a>
-      }
+
     </nav>
 
     <div class="sidebar-footer">

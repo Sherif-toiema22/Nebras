@@ -52,6 +52,14 @@
               <div class="criterion">
                 <span>{{ c.label }}</span>
                 <app-star-rating [label]="c.label + ' ' + r.fullName" [value]="r[c.key]" (picked)="rate(r.studentId, c.key, $event)" />
+                @if (c.key === 'homework' && hints()[r.studentId]; as hint) {
+                  @if (hint.suggestedStars; as stars) {
+                    <button type="button" class="hint" (click)="applyHint(r.studentId, stars)"
+                      [attr.title]="'سلّم ' + hint.submitted + ' من ' + hint.total + ' واجبات هذا الشهر'">
+                      مقترح ★{{ stars }} ({{ hint.submitted }}/{{ hint.total }})
+                    </button>
+                  }
+                }
               </div>
             }
           </div>

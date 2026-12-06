@@ -1,0 +1,73 @@
+<section class="card">
+  <div class="controls">
+    <div class="field">
+      <label for="classroom">الفصل</label>
+      <select id="classroom" (change)="selectClassroom($any($event.target).value ? +$any($event.target).value : null)">
+        <option value="" [selected]="classroomId() === null">اختر الفصل</option>
+        @for (c of classrooms(); track c.id) {
+          <option [value]="c.id" [selected]="c.id === classroomId()">{{ c.name }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="month">الشهر</label>
+      <input id="month" type="month" [value]="month()" (change)="setMonth($any($event.target).value)" />
+    </div>
+  </div>
+
+  @if (error(); as e) {
+    <div class="alert" role="alert">{{ e }}</div>
+  }
+
+  @if (loadingClassrooms()) {
+    <p class="state">جارٍ التحميل...</p>
+  } @else if (classrooms().length === 0 && !error()) {
+    <p class="state">لا توجد فصول مسندة إليك بعد.</p>
+  } @else if (classroomId() === null) {
+    <p class="state">اختر فصلًا لعرض اشتراكات طلابه.</p>
+  } @else if (loading()) {
+    <p class="state">جارٍ التحميل...</p>
+  } @else if (sheet(); as s) {
+    @if (s.rows.length === 0) {
+      <p class="state">لا يوجد طلاب في هذا الفصل لهذا الشهر.</p>
+    } @else {
+      <div class="summary">
+        <span class="chip ok">دفعوا {{ s.paidCount }}</span>
+        <span class="chip off">لم يدفعوا {{ s.unpaidCount }}</span>
+        <span class="chip">المحصَّل {{ money(s.paidTotal) }}</span>
+        <span class="chip">المتوقع {{ money(s.expectedTotal) }}</span>
+        <label class="filter">
+          <input type="checkbox" [checked]="onlyUnpaid()" (change)="onlyUnpaid.set($any($event.target).checked)" />
+          غير المدفوعين فقط
+        </label>
+      </div>
+
+      <ul class="rows">
+        @for (r of visibleRows(); track r.studentId) {
+          <li class="row">
+            <div class="who">
+              <strong>{{ r.fullName }}</strong>
+              @if (r.siblingDiscount) {
+                <small class="badge">خصم إخوة</small>
+              }
+            </div>
+            <span class="amount">{{ money(r.amount) }}</span>
+            <span [class]="'status ' + (r.paid ? 'paid' : 'unpaid')">
+              {{ r.paid ? 'دفع ' + formatPaidAt(r.paidAt) : 'لم يدفع' }}
+            </span>
+            <button type="button" [class]="r.paid ? 'ghost' : 'primary'" [disabled]="busyId() !== null" (click)="toggle(r)">
+              {{ r.paid ? 'إلغاء الدفع' : 'تم الدفع' }}
+            </button>
+          </li>
+        } @empty {
+          <li class="state">الجميع دفع هذا الشهر 🎉</li>
+        }
+      </ul>
+
+      <p class="rule">
+        الرسم الشهري {{ money(s.fee) }}، وخصم {{ s.discountPercent }}٪ لمن له إخوة (طلاب يشتركون معه في ولي أمر واحد).
+        يُثبَّت المبلغ لحظة تسجيل الدفع، فلا يتغير بعد ذلك لو تغيرت الأسعار أو الإخوة.
+      </p>
+    }
+  }
+</section>

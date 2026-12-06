@@ -1,0 +1,110 @@
+<section class="card">
+  <div class="controls">
+    <div class="field">
+      <label for="classroom">الفصل</label>
+      <select id="classroom" (change)="selectClassroom($any($event.target).value ? +$any($event.target).value : null)">
+        <option value="" [selected]="classroomId() === null">اختر الفصل</option>
+        @for (c of classrooms(); track c.id) {
+          <option [value]="c.id" [selected]="c.id === classroomId()">{{ c.name }}</option>
+        }
+      </select>
+    </div>
+    @if (classroomId() !== null) {
+      <button type="button" class="primary" (click)="newHomework()">واجب جديد</button>
+    }
+  </div>
+
+  @if (error(); as e) {
+    <div class="alert" role="alert">{{ e }}</div>
+  }
+  @if (notice(); as n) {
+    <div class="notice" role="status">{{ n }}</div>
+  }
+
+  @if (showForm()) {
+    <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate [attr.aria-label]="editing() ? 'تعديل واجب' : 'واجب جديد'">
+      <div class="field wide">
+        <label for="title">عنوان الواجب</label>
+        <input id="title" formControlName="title" autocomplete="off" placeholder="مثال: حل تمارين الوحدة الثالثة" />
+        @if (form.controls.title.touched && form.controls.title.invalid) {
+          <small class="err">اكتب عنوان الواجب.</small>
+        }
+      </div>
+      <div class="field wide">
+        <label for="details">التفاصيل (اختياري)</label>
+        <textarea id="details" rows="3" formControlName="details" placeholder="مثال: ص 42 و43، وحل المسألة 5 بالتفصيل"></textarea>
+      </div>
+      <div class="field">
+        <label for="dueDate">موعد التسليم</label>
+        <input id="dueDate" type="date" formControlName="dueDate" />
+        @if (form.controls.dueDate.touched && form.controls.dueDate.invalid) {
+          <small class="err">اختر موعدًا.</small>
+        }
+      </div>
+      <div class="actions">
+        <button type="submit" class="primary" [disabled]="saving()">
+          {{ saving() ? 'جارٍ الحفظ...' : editing() ? 'حفظ التعديل' : 'نشر الواجب' }}
+        </button>
+        <button type="button" class="ghost" (click)="closeForm()">إلغاء</button>
+      </div>
+      @if (!editing()) {
+        <p class="muted wide">عند النشر يصل إشعار لأولياء أمور طلاب الفصل.</p>
+      }
+    </form>
+  }
+
+  @if (deleting(); as d) {
+    <div class="confirm" role="region" aria-label="تأكيد الحذف">
+      <p>حذف الواجب <strong>{{ d.title }}</strong> نهائيًا؟ تُحذف معه كل حالات التسليم والتقييمات المرتبطة به.</p>
+      <div class="actions">
+        <button type="button" class="danger" [disabled]="saving()" (click)="confirmDelete()">{{ saving() ? 'جارٍ الحذف...' : 'نعم، احذف' }}</button>
+        <button type="button" class="ghost" (click)="deleting.set(null)">إلغاء</button>
+      </div>
+    </div>
+  }
+
+  @if (loadingClassrooms()) {
+    <p class="state">جارٍ التحميل...</p>
+  } @else if (classrooms().length === 0 && !error()) {
+    <p class="state">لا توجد فصول مسندة إليك بعد.</p>
+  } @else if (classroomId() === null) {
+    <p class="state">اختر فصلًا لعرض واجباته.</p>
+  } @else if (loading()) {
+    <p class="state">جارٍ التحميل...</p>
+  } @else if (items().length === 0) {
+    <p class="state">لا توجد واجبات بعد. اضغط "واجب جديد".</p>
+  } @else {
+    <ul class="list">
+      @for (h of items(); track h.id) {
+        <li [class.opened]="h.id === openedId()">
+          <div class="info">
+            <strong>{{ h.title }}</strong>
+            @if (h.details) {
+              <p class="details">{{ h.details }}</p>
+            }
+            <small>
+              الموعد: {{ formatDue(h.dueDate) }}
+              @if (h.overdue) {
+                <span class="badge">فات الموعد</span>
+              }
+            </small>
+          </div>
+          <div class="count" [attr.aria-label]="'سلّم ' + h.submittedCount + ' من ' + h.totalStudents">
+            <strong>{{ h.submittedCount }}</strong> / {{ h.totalStudents }}
+            <small>سلّموا</small>
+          </div>
+          <div class="row-actions">
+            <button type="button" class="link" (click)="open(h)">{{ h.id === openedId() ? 'إخفاء الكشف' : 'فتح الكشف' }}</button>
+            <button type="button" class="link" (click)="edit(h)">تعديل</button>
+            <button type="button" class="link" (click)="copy(h)">نسخ</button>
+            <button type="button" class="link danger-link" (click)="askDelete(h)">حذف</button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+@if (openedId(); as id) {
+  <app-homework-sheet [homeworkId]="id" (changed)="reload()" (closed)="openedId.set(null)" />
+}

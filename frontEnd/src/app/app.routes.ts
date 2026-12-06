@@ -5,7 +5,6 @@ import { AuthService } from './core/auth/auth.service';
 import { homeFor } from './core/auth/session';
 
 const home = () => homeFor(inject(AuthService).session()?.role);
-const soon = () => import('./features/placeholder/coming-soon').then((m) => m.ComingSoon);
 
 export const routes: Routes = [
   {
@@ -75,10 +74,23 @@ export const routes: Routes = [
         loadComponent: () => import('./features/ranking/pages/top-sheet/top-sheet').then((m) => m.TopSheet),
       },
       {
-        path: 'accounts',
+        path: 'homework',
         canActivate: [roleGuard],
-        data: { roles: ['ADMIN'], title: 'الحسابات', subtitle: 'قريبًا' },
-        loadComponent: soon,
+        data: { roles: ['ADMIN', 'TEACHER'], title: 'الواجبات', subtitle: 'نشر الواجبات ومتابعة التسليم' },
+        loadComponent: () => import('./features/homework/pages/homework-board/homework-board').then((m) => m.HomeworkBoard),
+      },
+      {
+        path: 'my-homework',
+        canActivate: [roleGuard],
+        data: { roles: ['STUDENT'], title: 'واجباتي', subtitle: 'المطلوب وموعده وتقييمه' },
+        loadComponent: () => import('./features/homework/pages/my-homework/my-homework').then((m) => m.MyHomework),
+      },
+      {
+        path: 'subscriptions',
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN', 'TEACHER'], title: 'الاشتراكات', subtitle: 'متابعة من دفع اشتراك الشهر' },
+        loadComponent: () =>
+          import('./features/subscriptions/pages/subscription-sheet/subscription-sheet').then((m) => m.SubscriptionSheet),
       },
       { path: '', pathMatch: 'full', redirectTo: home },
     ],

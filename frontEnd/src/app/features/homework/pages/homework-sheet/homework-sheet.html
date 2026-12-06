@@ -1,0 +1,82 @@
+<section class="card">
+  <div class="head">
+    <div>
+      <h2>{{ title() }}</h2>
+      @if (dueDate()) {
+        <p>الموعد: {{ formatDue(dueDate()) }} @if (overdue()) { <span class="badge">فات الموعد</span> }</p>
+      }
+    </div>
+    <button type="button" class="ghost" (click)="closed.emit()">إغلاق</button>
+  </div>
+
+  @if (error(); as e) {
+    <div class="alert" role="alert">{{ e }}</div>
+  }
+  @if (notice(); as n) {
+    <div class="notice" role="status">{{ n }}</div>
+  }
+
+  @if (loading()) {
+    <p class="state">جارٍ التحميل...</p>
+  } @else if (rows().length === 0) {
+    <p class="state">لا يوجد طلاب في هذا الفصل.</p>
+  } @else {
+    <div class="toolbar">
+      <button type="button" class="ghost" [disabled]="notSubmitted() === 0" (click)="markAllSubmitted()">
+        تسليم الكل ({{ notSubmitted() }})
+      </button>
+      <button type="button" class="ghost" [disabled]="remindable().length === 0 || saving()" (click)="remind()">
+        ذكّر ولي الأمر ({{ remindable().length }})
+      </button>
+    </div>
+
+    <ul class="rows">
+      @for (r of rows(); track r.studentId) {
+        <li class="row">
+          <div class="name">
+            {{ r.fullName }}
+            @if (r.reminded) {
+              <small class="reminded">تم التذكير</small>
+            }
+          </div>
+          <select [attr.aria-label]="'حالة ' + r.fullName" [value]="r.status ?? ''" (change)="setStatus(r.studentId, $any($event.target).value)">
+            <option value="">لم يُسلَّم</option>
+            @for (s of statuses; track s) {
+              <option [value]="s">{{ statusLabels[s] }}</option>
+            }
+          </select>
+          <select
+            [attr.aria-label]="'تقييم ' + r.fullName"
+            [disabled]="r.status === null"
+            [value]="r.grade ?? ''"
+            (change)="setGrade(r.studentId, $any($event.target).value)"
+          >
+            <option value="">بدون تقييم</option>
+            @for (g of grades; track g) {
+              <option [value]="g">{{ gradeLabels[g] }}</option>
+            }
+          </select>
+          <input
+            type="text"
+            maxlength="300"
+            placeholder="ملاحظة (يراها ولي الأمر)"
+            [attr.aria-label]="'ملاحظة عن ' + r.fullName"
+            [disabled]="r.status === null"
+            [value]="r.feedback ?? ''"
+            (input)="setFeedback(r.studentId, $any($event.target).value)"
+          />
+        </li>
+      }
+    </ul>
+
+    <div class="footer">
+      <button type="button" class="primary" [disabled]="saving() || !dirty()" (click)="save()">
+        {{ saving() ? 'جارٍ الحفظ...' : 'حفظ' }}
+      </button>
+      @if (dirty()) {
+        <span class="muted">توجد تغييرات غير محفوظة.</span>
+      }
+    </div>
+    <p class="muted">يُشعَر ولي الأمر عند التقييم أو طلب الإعادة أو الملاحظة، لا عند مجرد التسليم.</p>
+  }
+</section>

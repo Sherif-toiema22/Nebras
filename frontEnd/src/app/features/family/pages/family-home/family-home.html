@@ -4,6 +4,7 @@
 
 @if (selectedId(); as childId) {
   <app-monthly-podium class="podium-card" [studentId]="childId" />
+  <app-student-homework class="podium-card" [studentId]="childId" />
 }
 
 <div class="grid">
@@ -61,6 +62,21 @@
       }
     }
   </section>
+
+  @if (subscription(); as sub) {
+    <section class="card">
+      <div class="head">
+        <div>
+          <h2>اشتراك هذا الشهر</h2>
+          @if (sub.siblingDiscount) {
+            <p>مع خصم الإخوة</p>
+          }
+        </div>
+        <span [class]="'chip ' + (sub.paid ? 'present' : 'absent')">{{ sub.paid ? 'تم الدفع' : 'لم يُدفع بعد' }}</span>
+      </div>
+      <p class="sub-amount">{{ money(sub.amount) }}</p>
+    </section>
+  }
 
   <section class="card">
     <div class="head">

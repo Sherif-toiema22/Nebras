@@ -1,0 +1,161 @@
+.card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 23px;
+}
+
+.controls {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+select,
+input[type='month'] {
+  padding: 10px 12px;
+  border: 1px solid #cfd6e1;
+  border-radius: 9px;
+  font: inherit;
+  background: white;
+  min-width: 200px;
+}
+
+select:focus-visible,
+input:focus-visible,
+button:focus-visible {
+  outline: 3px solid rgb(198 164 92 / 55%);
+  outline-offset: 1px;
+}
+
+.alert {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fdecea;
+  color: var(--danger);
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+
+.state {
+  color: var(--muted);
+  text-align: center;
+  padding: 26px 0;
+}
+
+.summary {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.chip {
+  border-radius: 20px;
+  padding: 5px 13px;
+  font-size: 13px;
+  background: #eef0f4;
+}
+
+.chip.ok {
+  background: #e8f5ec;
+  color: #1e6b3a;
+}
+
+.chip.off {
+  background: #fdecea;
+  color: var(--danger);
+}
+
+.filter {
+  margin-inline-start: auto;
+  font-size: 14px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 120px 150px 120px;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+@media (max-width: 650px) {
+  .row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.badge {
+  margin-inline-start: 8px;
+  background: #fbf3dd;
+  color: #8a5a00;
+  border-radius: 20px;
+  padding: 2px 10px;
+}
+
+.amount {
+  font-weight: 600;
+}
+
+.status.paid {
+  color: #1e6b3a;
+}
+
+.status.unpaid {
+  color: var(--danger);
+}
+
+.primary {
+  border: 0;
+  background: var(--navy);
+  color: white;
+  border-radius: 9px;
+  padding: 9px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ghost {
+  border: 1px solid #cfd6e1;
+  background: white;
+  color: var(--navy);
+  border-radius: 9px;
+  padding: 9px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.rule {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 14px 0 0;
+}

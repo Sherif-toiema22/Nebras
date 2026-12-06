@@ -1,0 +1,44 @@
+<section class="box">
+  <div class="head">
+    <h2>الواجبات</h2>
+  </div>
+
+  @if (loading()) {
+    <p class="state">جارٍ التحميل...</p>
+  } @else if (error(); as e) {
+    <p class="state">{{ e }}</p>
+  } @else if (items().length === 0) {
+    <p class="state">لا توجد واجبات بعد.</p>
+  } @else {
+    <ul class="list">
+      @for (h of items(); track h.id) {
+        <li [class.late]="isLate(h)">
+          <div class="top">
+            <strong>{{ h.title }}</strong>
+            @if (h.status; as s) {
+              <span [class]="'chip ' + s.toLowerCase()">{{ statusLabels[s] }}</span>
+            } @else if (h.overdue) {
+              <span class="chip late">فات الموعد</span>
+            } @else {
+              <span class="chip pending">لم يُسلَّم</span>
+            }
+          </div>
+          @if (h.details) {
+            <p class="details">{{ h.details }}</p>
+          }
+          <small class="due">الموعد: {{ formatDue(h.dueDate) }}</small>
+          @if (h.grade || h.feedback) {
+            <div class="review">
+              @if (h.grade; as g) {
+                <span class="grade">التقييم: {{ gradeLabels[g] }}</span>
+              }
+              @if (h.feedback) {
+                <span class="feedback">{{ h.feedback }}</span>
+              }
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

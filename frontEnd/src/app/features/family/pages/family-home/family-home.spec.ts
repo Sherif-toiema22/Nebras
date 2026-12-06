@@ -17,12 +17,24 @@ describe('FamilyHome', () => {
   }
 
   /** بعد اختيار الابن يظهر مكوّن أوائل الشهر ويطلب بياناته */
+  /** بعد اختيار الابن يُطلب اشتراك الشهر */
+  function flushSubscription(http: HttpTestingController, paid = false) {
+    http.expectOne((r) => r.url === '/api/students/3/subscription').flush({
+      month: '2026-12', amount: 150, paid, paidAt: null, siblingDiscount: true,
+    });
+  }
+
+  function flushHomework(http: HttpTestingController, items: object[] = []) {
+    http.expectOne('/api/students/3/homework').flush(items);
+  }
+
   function flushTop(http: HttpTestingController, body: object = { month: '2026-12', podium: [], me: null, rankedCount: 0 }) {
     http.expectOne((r) => r.url === '/api/students/3/top').flush(body);
   }
 
   it('shows the child attendance, rating, ranking place and the unread notification', () => {
     const { fixture, http, el } = setup();
+    flushSubscription(http);
     http.expectOne('/api/students/3/ratings').flush([
       { month: '2026-11-01', commitment: 4, participation: 5, homework: 3, behavior: 4, average: 4.0, note: 'ممتاز' },
     ]);
@@ -41,6 +53,9 @@ describe('FamilyHome', () => {
       me: { rank: 2, score: 80 },
       rankedCount: 2,
     });
+    flushHomework(http, [
+      { id: 1, title: 'حل تمارين', details: null, dueDate: '2026-12-08', overdue: false, status: 'SUBMITTED', grade: 'GOOD', feedback: 'أحسنت' },
+    ]);
     fixture.detectChanges();
 
     expect(el.textContent).toContain('50٪');
@@ -51,15 +66,21 @@ describe('FamilyHome', () => {
     expect(el.textContent).toContain('ممتاز');
     expect(el.textContent).toContain('Sara Ali');
     expect(el.textContent).toContain('ترتيبك: 2 من 2');
+    expect(el.textContent).toContain('لم يُدفع بعد');
+    expect(el.textContent).toContain('مع خصم الإخوة');
+    expect(el.textContent).toContain('حل تمارين');
+    expect(el.textContent).toContain('أحسنت');
     http.verify();
   });
 
   it('marks a notification as read', () => {
     const { fixture, http, el } = setup();
+    flushSubscription(http);
     http.expectOne('/api/students/3/ratings').flush([]);
     http.expectOne('/api/students/3/attendance').flush({ records: [], total: 0, attendancePercent: 100 });
     fixture.detectChanges();
     flushTop(http);
+    flushHomework(http);
 
     (el.querySelector('.notes .ghost') as HTMLButtonElement).click();
     http.expectOne('/api/notifications/1/read').flush(null);

@@ -1,0 +1,91 @@
+.box {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 23px;
+}
+
+.head h2 {
+  margin: 0 0 14px;
+  color: var(--navy);
+}
+
+.state {
+  color: var(--muted);
+  text-align: center;
+  padding: 22px 0;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.list li {
+  padding: 14px 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.list li.late {
+  background: #fff7f6;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.details {
+  margin: 6px 0;
+  white-space: pre-line;
+}
+
+.due {
+  color: var(--muted);
+}
+
+.chip {
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.chip.submitted {
+  background: #e8f5ec;
+  color: #1e6b3a;
+}
+
+.chip.late {
+  background: #fdecea;
+  color: var(--danger);
+}
+
+.chip.redo {
+  background: #fdf3dc;
+  color: #8a5a00;
+}
+
+.chip.pending {
+  background: #eef0f4;
+  color: var(--text);
+}
+
+.review {
+  margin-top: 8px;
+  background: #f9fafc;
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+}
+
+.grade {
+  color: var(--navy);
+  font-weight: 600;
+}
