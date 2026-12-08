@@ -1,0 +1,54 @@
+@if (error(); as e) { <div class="alert" role="alert">{{ e }}</div> }
+
+@if (result(); as r) {
+  <section class="box">
+    <div class="head">
+      <h2>نتيجة: {{ r.title }}</h2>
+      <button type="button" class="ghost" (click)="close()">رجوع</button>
+    </div>
+    <p class="score">{{ r.score }} من {{ r.maxScore }}</p>
+    <ol class="qs">
+      @for (q of r.questions; track q.questionId) {
+        <li [class.right]="q.correct === true" [class.wrong]="q.correct === false">
+          <strong>{{ q.body }}</strong>
+          <span>إجابتك: {{ q.chosenText ?? 'لم تُجب' }}</span>
+          @if (r.closed) {
+            <span>الصحيحة: {{ q.correctText }}</span>
+            @if (q.explanation) { <small class="why">{{ q.explanation }}</small> }
+          } @else {
+            <small class="muted">الإجابات الصحيحة تظهر بعد قفل الامتحان.</small>
+          }
+        </li>
+      }
+    </ol>
+  </section>
+} @else if (attempt(); as v) {
+  <section class="box">
+    <div class="head">
+      <h2>{{ v.title }}</h2>
+      <div class="timer" [class.low]="remaining() < 60" aria-live="off">الوقت المتبقي {{ formatRemaining() }}</div>
+    </div>
+    <ol class="qs">
+      @for (q of v.questions; track q.id) {
+        <li>
+          <strong>{{ q.position }}. {{ q.body }}</strong>
+          @for (o of q.options; track o.id) {
+            <label class="opt">
+              <input type="radio" [name]="'q' + q.id" [checked]="chosen()[q.id] === o.id" [disabled]="busy()" (change)="pick(q.id, o.id)" />
+              {{ o.text }}
+            </label>
+          }
+        </li>
+      }
+    </ol>
+    <div class="foot">
+      <small class="muted">إجاباتك تُحفظ تلقائيًا.</small>
+      <button type="button" class="primary" [disabled]="busy()" (click)="submit()">تسليم الامتحان</button>
+    </div>
+  </section>
+} @else {
+  @if (examTitle() && busy()) { <p class="muted">جارٍ فتح الامتحان...</p> }
+  @if (studentId; as id) {
+    <app-student-exam-list [key]="listKey()" [studentId]="id" [startable]="true" (start)="begin($event)" />
+  }
+}

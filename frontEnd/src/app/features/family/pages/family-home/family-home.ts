@@ -3,6 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { STATUS_LABELS } from '../../../classrooms/classroom.model';
 import { StarRating } from '../../../../shared/star-rating/star-rating';
 import { StudentHomeworkList } from '../../../homework/student-homework/student-homework';
+import { StudentExamList } from '../../../exams/student-exam-list/student-exam-list';
 import { MonthlyPodium } from '../../../ranking/monthly-podium/monthly-podium';
 import { RatingHistoryItem, currentMonth } from '../../../ratings/rating.model';
 import { RatingsService } from '../../../ratings/ratings.service';
@@ -12,7 +13,7 @@ import { AppNotification, Child, StudentAttendance } from '../../family.model';
 import { FamilyService } from '../../family.service';
 
 @Component({
-  imports: [StarRating, MonthlyPodium, StudentHomeworkList],
+  imports: [StarRating, MonthlyPodium, StudentHomeworkList, StudentExamList],
   selector: 'app-family-home',
   styleUrl: './family-home.scss',
   templateUrl: './family-home.html',

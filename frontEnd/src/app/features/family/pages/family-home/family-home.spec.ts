@@ -26,6 +26,7 @@ describe('FamilyHome', () => {
 
   function flushHomework(http: HttpTestingController, items: object[] = []) {
     http.expectOne('/api/students/3/homework').flush(items);
+    http.expectOne('/api/students/3/exams').flush([]);
   }
 
   function flushTop(http: HttpTestingController, body: object = { month: '2026-12', podium: [], me: null, rankedCount: 0 }) {

@@ -1,0 +1,92 @@
+<section class="card">
+  <div class="controls">
+    <select aria-label="الفصل" (change)="selectClassroom($any($event.target).value ? +$any($event.target).value : null)">
+      <option value="">اختر الفصل</option>
+      @for (c of classrooms(); track c.id) {
+        <option [value]="c.id">{{ c.name }}</option>
+      }
+    </select>
+    @if (classroomId() !== null && !form()) {
+      <button type="button" class="primary" (click)="newExam()">امتحان جديد</button>
+    }
+  </div>
+
+  @if (notice(); as n) { <div class="notice" role="status">{{ n }}</div> }
+  @if (error(); as e) { <div class="alert" role="alert">{{ e }}</div> }
+
+  @if (form(); as f) {
+    <form class="form" (ngSubmit)="save()" aria-label="نموذج الامتحان">
+      @if (f.hasAttempts) {
+        <p class="wide muted">بدأ طلاب هذا الامتحان، فلا يمكن تعديله. يمكنك حذفه فقط قبل بدء أي طالب.</p>
+      }
+      <label class="wide">عنوان الامتحان <input type="text" maxlength="150" [ngModel]="f.title" (ngModelChange)="set('title', $event)" name="title" [disabled]="f.hasAttempts" /></label>
+      <label>يفتح في <input type="datetime-local" [ngModel]="f.opens" (ngModelChange)="set('opens', $event)" name="opens" [disabled]="f.hasAttempts" /></label>
+      <label>يقفل في <input type="datetime-local" [ngModel]="f.closes" (ngModelChange)="set('closes', $event)" name="closes" [disabled]="f.hasAttempts" /></label>
+      <label>مدة الحل (دقيقة) <input type="number" min="1" max="300" [ngModel]="f.duration" (ngModelChange)="set('duration', +$event)" name="duration" [disabled]="f.hasAttempts" /></label>
+
+      <fieldset class="wide picker">
+        <legend>الأسئلة من بنكك ({{ f.questionIds.length }} مختارة)</legend>
+        @for (q of questions(); track q.id) {
+          <label class="pick">
+            <input type="checkbox" [checked]="f.questionIds.includes(q.id)" [disabled]="f.hasAttempts" (change)="toggleQuestion(q.id, $any($event.target).checked)" />
+            {{ q.body }} <small class="muted">{{ q.unit }}</small>
+          </label>
+        } @empty {
+          <p class="muted">بنكك فاضي. أضف أسئلة من صفحة بنك الأسئلة أولًا.</p>
+        }
+      </fieldset>
+
+      @if (formError(); as fe) { <div class="alert wide" role="alert">{{ fe }}</div> }
+      <div class="wide actions">
+        <button type="submit" class="primary" [disabled]="saving() || f.hasAttempts">{{ saving() ? 'جارٍ الحفظ...' : 'حفظ' }}</button>
+        <button type="button" class="ghost" (click)="form.set(null)">إلغاء</button>
+      </div>
+    </form>
+  }
+
+  @if (classroomId() !== null) {
+    @if (exams().length === 0) {
+      <p class="state">لا توجد امتحانات بعد.</p>
+    } @else {
+      <ul class="list">
+        @for (e of exams(); track e.id) {
+          <li>
+            <div class="info">
+              <strong>{{ e.title }}</strong>
+              <small>{{ statusAr[e.status] }} · من {{ when(e.opensAt) }} إلى {{ when(e.closesAt) }} · {{ e.durationMinutes }} دقيقة · {{ e.questionCount }} سؤال</small>
+              <small>سلّم {{ e.submittedCount }} من {{ e.attemptCount }} بدأوا</small>
+            </div>
+            <div class="row-actions">
+              <button type="button" class="link" (click)="showResults(e)">النتائج</button>
+              <button type="button" class="link" (click)="edit(e)">تعديل</button>
+              <button type="button" class="link danger-link" (click)="remove(e)">حذف</button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  }
+
+  @if (results(); as r) {
+    <div class="results">
+      <div class="head">
+        <h3>نتائج: {{ r.title }}</h3>
+        <button type="button" class="link" (click)="results.set(null)">إغلاق</button>
+      </div>
+      <table>
+        <thead><tr><th>الطالب</th><th>الحالة</th><th>الدرجة</th></tr></thead>
+        <tbody>
+          @for (s of r.students; track s.studentId) {
+            <tr><td>{{ s.fullName }}</td><td>{{ stateLabel(s.state) }}</td><td>{{ s.score ?? '—' }}</td></tr>
+          }
+        </tbody>
+      </table>
+      <h4>نسبة الإجابة الصحيحة لكل سؤال</h4>
+      <ol class="stats">
+        @for (q of r.questions; track q.questionId) {
+          <li>{{ q.body }} <strong>{{ q.correctPercent }}٪</strong> <small class="muted">({{ q.correct }} من {{ r.students.length }})</small></li>
+        }
+      </ol>
+    </div>
+  }
+</section>

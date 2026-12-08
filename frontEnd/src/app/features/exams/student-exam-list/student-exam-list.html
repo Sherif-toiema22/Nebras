@@ -1,0 +1,25 @@
+<section class="box">
+  <h2>الامتحانات</h2>
+  @if (loading()) {
+    <p class="state">جارٍ التحميل...</p>
+  } @else if (items().length === 0) {
+    <p class="state">لا توجد امتحانات بعد.</p>
+  } @else {
+    <ul class="list">
+      @for (e of items(); track e.id) {
+        <li>
+          <div class="info">
+            <strong>{{ e.title }}</strong>
+            <small>{{ statusAr[e.status] }} · يقفل {{ when(e.closesAt) }} · {{ e.durationMinutes }} دقيقة</small>
+            <small>{{ stateAr(e.myState) }}
+              @if (e.myScore !== null) { · الدرجة {{ e.myScore }} من {{ e.maxScore }} }
+            </small>
+          </div>
+          @if (startable() && e.status === 'OPEN' && e.myState !== 'SUBMITTED') {
+            <button type="button" class="primary" (click)="start.emit(e)">{{ e.myState === 'IN_PROGRESS' ? 'تابع الامتحان' : 'ابدأ الامتحان' }}</button>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

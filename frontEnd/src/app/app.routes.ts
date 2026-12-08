@@ -92,6 +92,18 @@ export const routes: Routes = [
         loadComponent: () => import('./features/questions/pages/question-bank/question-bank').then((m) => m.QuestionBank),
       },
       {
+        path: 'exams',
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN', 'TEACHER'], title: 'الامتحانات', subtitle: 'امتحانات دورية من بنكك' },
+        loadComponent: () => import('./features/exams/pages/exam-board/exam-board').then((m) => m.ExamBoard),
+      },
+      {
+        path: 'my-exams',
+        canActivate: [roleGuard],
+        data: { roles: ['STUDENT'], title: 'امتحاناتي', subtitle: 'الامتحانات المفتوحة ونتائجك' },
+        loadComponent: () => import('./features/exams/pages/my-exams/my-exams').then((m) => m.MyExams),
+      },
+      {
         path: 'subscriptions',
         canActivate: [roleGuard],
         data: { roles: ['ADMIN', 'TEACHER'], title: 'الاشتراكات', subtitle: 'متابعة من دفع اشتراك الشهر' },
