@@ -86,6 +86,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/homework/pages/my-homework/my-homework').then((m) => m.MyHomework),
       },
       {
+        path: 'questions',
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN', 'TEACHER'], title: 'بنك الأسئلة', subtitle: 'أسئلتك الخاصة فقط' },
+        loadComponent: () => import('./features/questions/pages/question-bank/question-bank').then((m) => m.QuestionBank),
+      },
+      {
         path: 'subscriptions',
         canActivate: [roleGuard],
         data: { roles: ['ADMIN', 'TEACHER'], title: 'الاشتراكات', subtitle: 'متابعة من دفع اشتراك الشهر' },

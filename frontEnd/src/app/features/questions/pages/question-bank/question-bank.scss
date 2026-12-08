@@ -1,0 +1,28 @@
+.card { background: white; border: 1px solid var(--line); border-radius: 13px; padding: 23px; }
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+input, select, textarea { padding: 9px 11px; border: 1px solid #cfd6e1; border-radius: 9px; font: inherit; background: white; color: var(--text); }
+textarea { width: 100%; box-sizing: border-box; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 3px solid rgb(198 164 92 / 55%); outline-offset: 1px; }
+.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; background: #f9fafc; border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 20px; }
+.form label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
+.wide { grid-column: 1 / -1; }
+.options { border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.options legend { font-size: 14px; font-weight: 600; padding: 0 4px; }
+.option { display: flex; gap: 8px; align-items: center; }
+.option input[type='text'] { flex: 1; }
+.actions { display: flex; gap: 10px; }
+.alert, .notice { padding: 12px 14px; border-radius: 10px; font-size: 14px; margin-bottom: 14px; }
+.alert { background: #fdecea; color: var(--danger); }
+.notice { background: #e8f5ec; color: #1e6b3a; }
+.state { color: var(--muted); text-align: center; padding: 28px 0; }
+.list { list-style: none; margin: 0; padding: 0; }
+.list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.info small { display: block; color: var(--muted); margin-top: 3px; }
+.badge { background: #fbf3dd; color: #8a5a00; border-radius: 20px; padding: 2px 9px; margin-inline-start: 6px; }
+.row-actions { display: flex; gap: 4px; }
+.link { border: 0; background: none; color: var(--navy); text-decoration: underline; font: inherit; font-size: 14px; cursor: pointer; padding: 0 6px; }
+.link:disabled { opacity: 0.45; cursor: not-allowed; text-decoration: none; }
+.danger-link { color: var(--danger); }
+.primary { border: 0; background: var(--navy); color: white; border-radius: 9px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; }
+.ghost { border: 1px solid #cfd6e1; background: white; color: var(--navy); border-radius: 9px; padding: 9px 14px; font: inherit; cursor: pointer; align-self: flex-start; }
+button:disabled { opacity: 0.55; }

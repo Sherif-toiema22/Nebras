@@ -1,0 +1,107 @@
+<section class="card">
+  <div class="toolbar">
+    <input type="search" placeholder="بحث في نص السؤال" aria-label="بحث" [(ngModel)]="filter.q" (keyup.enter)="applyFilter()" />
+    <select aria-label="الوحدة" [(ngModel)]="filter.unit" (change)="applyFilter()">
+      <option value="">كل الوحدات</option>
+      @for (u of units(); track u) {
+        <option [value]="u">{{ u }}</option>
+      }
+    </select>
+    <select aria-label="الصعوبة" [(ngModel)]="filter.difficulty" (change)="applyFilter()">
+      <option [ngValue]="null">كل المستويات</option>
+      @for (d of [1, 2, 3, 4, 5]; track d) {
+        <option [ngValue]="d">صعوبة {{ d }}</option>
+      }
+    </select>
+    <button type="button" class="primary" (click)="newQuestion()">سؤال جديد</button>
+  </div>
+
+  @if (notice(); as n) {
+    <div class="notice" role="status">{{ n }}</div>
+  }
+  @if (error(); as e) {
+    <div class="alert" role="alert">{{ e }}</div>
+  }
+
+  @if (draft(); as d) {
+    <form class="form" (ngSubmit)="save()" aria-label="نموذج السؤال">
+      <label class="wide">
+        نص السؤال
+        <textarea rows="3" maxlength="2000" [value]="d.body" (input)="setBody($any($event.target).value)" name="body"></textarea>
+      </label>
+
+      <fieldset class="wide options">
+        <legend>الاختيارات (علّم الإجابة الصحيحة)</legend>
+        @for (o of d.options; track $index; let i = $index) {
+          <div class="option">
+            <input type="radio" name="correct" [checked]="o.correct" (change)="markCorrect(i)" [attr.aria-label]="'الاختيار ' + (i + 1) + ' صحيح'" />
+            <input type="text" maxlength="500" [value]="o.text" (input)="setOption(i, $any($event.target).value)" [attr.aria-label]="'نص الاختيار ' + (i + 1)" />
+            <button type="button" class="link" [disabled]="d.options.length <= 2" (click)="removeOption(i)">حذف</button>
+          </div>
+        }
+        @if (d.options.length < 6) {
+          <button type="button" class="ghost" (click)="addOption()">+ اختيار</button>
+        }
+      </fieldset>
+
+      <label>
+        الوحدة
+        <input type="text" maxlength="80" [(ngModel)]="d.unit" name="unit" />
+      </label>
+      <label>
+        المهارة (فهم، تحليل، تطبيق...)
+        <input type="text" maxlength="60" [(ngModel)]="d.skill" name="skill" />
+      </label>
+      <label>
+        الصعوبة
+        <select [(ngModel)]="d.difficulty" name="difficulty">
+          @for (n of [1, 2, 3, 4, 5]; track n) {
+            <option [ngValue]="n">{{ n }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        الدرجة
+        <input type="number" min="0.25" max="20" step="0.25" [(ngModel)]="d.score" name="score" />
+      </label>
+      <label class="wide">
+        شرح الإجابة (يظهر للطالب بعد الاختبار، اختياري)
+        <textarea rows="2" maxlength="500" [(ngModel)]="d.explanation" name="explanation"></textarea>
+      </label>
+
+      @if (formError(); as fe) {
+        <div class="alert wide" role="alert">{{ fe }}</div>
+      }
+      <div class="wide actions">
+        <button type="submit" class="primary" [disabled]="saving()">{{ saving() ? 'جارٍ الحفظ...' : 'حفظ' }}</button>
+        <button type="button" class="ghost" (click)="closeDraft()">إلغاء</button>
+      </div>
+    </form>
+  }
+
+  @if (loading()) {
+    <p class="state">جارٍ التحميل...</p>
+  } @else if (questions().length === 0) {
+    <p class="state">لا توجد أسئلة مطابقة. أضف سؤالك الأول.</p>
+  } @else {
+    <ul class="list">
+      @for (q of questions(); track q.id) {
+        <li>
+          <div class="info">
+            <strong>{{ q.body }}</strong>
+            <small>
+              @if (q.unit) { {{ q.unit }} · }
+              صعوبة {{ q.difficulty }} · {{ q.score }} درجة
+              @if (q.used) { <span class="badge">مستخدم في اختبار</span> }
+            </small>
+          </div>
+          <div class="row-actions">
+            <button type="button" class="link" (click)="edit(q)" [disabled]="q.used">تعديل</button>
+            <button type="button" class="link" (click)="copy(q)">نسخ</button>
+            <button type="button" class="link danger-link" (click)="remove(q)" [disabled]="q.used">حذف</button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>
